@@ -1,12 +1,9 @@
-# Ver.: 0.1.3
+# Ver.: 0.1.6
 ## Para fazer
 
-- Fazer mesclagem de camadas 
 - Criar atalhos que faltam
-
-- Seletor de cor inicia em rgb, colocar para iniciar em HEX
 - Fazer o zoom focar no ponto do mouse
-
+- Seletor de cor inicia em rgb, colocar para iniciar em HEX
 
 
 ## Bugs
@@ -19,3 +16,5 @@
 - 0.1.2 - Alterar as cores para trocarem entre si, estão empurrando as outras.
 - 0.1.3 - Fazer Ctrl+Z trazer frames e camadas de volta
 - 0.1.4 - Adicionar um botão para limpar a paleta entre +cor e importar
+- 0.1.5 - Fazer mesclagem de camadas 
+- 0.1.6 - Corrigir opacidade, a layer selecionada fica com 100% e as outras com 50%
