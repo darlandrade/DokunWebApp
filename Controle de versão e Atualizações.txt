@@ -1,14 +1,10 @@
-# Ver.: 0.1.6
+# Ver.: 0.1.8
 ## Para fazer
 
 - Criar atalhos que faltam
-- Fazer o zoom focar no ponto do mouse
-- Seletor de cor inicia em rgb, colocar para iniciar em HEX
 
 
 ## Bugs
-
-- Ao abrir imagem / spritesheet, e escolher Novo, ele abre com duas camadas, é pra abrir com só 1.
 - Sempre que eu clico em um camada, os atalhos param de funcionar, preciso clicar em outro lugar para eles voltarem a selecionar uma ferramenta
 
 ## Feito
@@ -18,3 +14,6 @@
 - 0.1.4 - Adicionar um botão para limpar a paleta entre +cor e importar
 - 0.1.5 - Fazer mesclagem de camadas 
 - 0.1.6 - Corrigir opacidade, a layer selecionada fica com 100% e as outras com 50%
+- 0.1.7 - Criado um novo seletor de cores
+- 0.1.8 - Ao abrir imagem / spritesheet, e escolher Novo, ele abre com duas camadas, é pra abrir com só 1.
+- 0.1.9 - Fazer o zoom focar no ponto do mouse
