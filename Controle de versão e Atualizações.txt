@@ -1,0 +1,21 @@
+# Ver.: 0.1.3
+## Para fazer
+
+- Fazer mesclagem de camadas 
+- Criar atalhos que faltam
+
+- Seletor de cor inicia em rgb, colocar para iniciar em HEX
+- Fazer o zoom focar no ponto do mouse
+
+
+
+## Bugs
+
+- Ao abrir imagem / spritesheet, e escolher Novo, ele abre com duas camadas, é pra abrir com só 1.
+- Sempre que eu clico em um camada, os atalhos param de funcionar, preciso clicar em outro lugar para eles voltarem a selecionar uma ferramenta
+
+## Feito
+- 0.1.1 - Colocar as 10 primeiras cores da paleta para serem selecionadas com os números 0 à 9 e arrumar um jeito de permitir reordenar as cores arrastando elas.
+- 0.1.2 - Alterar as cores para trocarem entre si, estão empurrando as outras.
+- 0.1.3 - Fazer Ctrl+Z trazer frames e camadas de volta
+- 0.1.4 - Adicionar um botão para limpar a paleta entre +cor e importar
