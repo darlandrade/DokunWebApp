@@ -14,14 +14,15 @@
   const wrap = $('.canvas-wrap'), stage = $('#stage');
   const navigatorCanvas=$('#navigatorCanvas'),navigatorCtx=navigatorCanvas.getContext('2d');
   let navigatorView=null,navigatorDrag=null;
-  let paletteValues = ['#a7f36b','#78d64a','#f1cf69','#f38b5f','#ed6785','#c28be9','#7a9cf2','#65d1cf','#f4f0df','#b4bac4','#626875','#30333a','#17191d','#ffffff','#bf6a43','#6b8c53'];
+  //let paletteValues = ['#a7f36b','#78d64a','#f1cf69','#f38b5f','#ed6785','#c28be9','#7a9cf2','#65d1cf','#f4f0df','#b4bac4','#626875','#30333a','#17191d','#ffffff','#bf6a43','#6b8c53'];
+  let paletteValues = [];
   function renderPalette(){const host=$('#palette');host.innerHTML='';paletteValues.forEach((color,i)=>{const b=document.createElement('button');b.style.background=color;b.dataset.index=i;b.draggable=true;if(i<9){b.dataset.shortcut=String(i+1);b.title=`${color} · tecla ${i+1} para selecionar · arraste para trocar · botão direito para remover`}else b.title=`${color} · arraste para trocar · botão direito para remover`;b.onclick=()=>setPrimaryColor(color);b.oncontextmenu=e=>{e.preventDefault();paletteValues.splice(Number(b.dataset.index),1);renderPalette()};b.ondragstart=e=>{e.dataTransfer.setData('text/plain',b.dataset.index);e.dataTransfer.effectAllowed='move'};b.ondragover=e=>{e.preventDefault();b.classList.add('drag-over')};b.ondragleave=()=>b.classList.remove('drag-over');b.ondrop=e=>{e.preventDefault();b.classList.remove('drag-over');const from=Number(e.dataTransfer.getData('text/plain')),to=Number(b.dataset.index);if(!Number.isInteger(from)||from===to||from<0||from>=paletteValues.length||to<0||to>=paletteValues.length)return;[paletteValues[from],paletteValues[to]]=[paletteValues[to],paletteValues[from]];renderPalette()};host.append(b)})}
   renderPalette();
 
   let layers = [{name:'Camada 1', visible:true, opacity:1,locked:false}];
   let frames = [{layers:layers.map(()=>newLayerImage()),meta:layers}], activeFrame = 0, activeLayer = 0;
   let tool = 'pencil', drawing = false, start = null, last = null, shapeEnd = null, zoom = 8, playback = null, playbackTick = null, playbackDirection = 1, pingPong = false, onion = false, onionDirection = 'previous', strokePath = [], pixelPerfectStroke = false, gridOn = false, tileMode = false, tileMaskOpacity = .3, mirrorMode = 'none';
-  let undo = [], redo = [], selection = null, selectionClipboard = null, moveOrigin = null, moveGhost = null, moveGhostBounds = null, moveBaseImage = null, panX = 0, panY = 0, panning = false, panPoint = null, spaceDown = false;
+  let undo = [], redo = [], selection = null, selectionClipboard = null, moveOrigin = null, moveGhost = null, moveGhostBounds = null, moveBaseImage = null, moveStarted = false, panX = 0, panY = 0, panning = false, panPoint = null, spaceDown = false;
   let strokeErase=false;
   function newLayerImage(w=canvas.width,h=canvas.height){return new ImageData(w,h)}
   function newFrame(copyMeta=true){return {layers:layers.map(()=>newLayerImage()),meta:copyMeta?layers.map(l=>({...l})):[]}}
@@ -43,9 +44,14 @@
     for(let i=frames[frame].layers.length-1;i>=0;i--){if(editing&&i<=activeLayer)continue;if(!frameMeta[i]?.visible)continue;const temp=document.createElement('canvas');temp.width=canvas.width;temp.height=canvas.height;temp.getContext('2d').putImageData(frames[frame].layers[i],0,0);comp.globalAlpha=frameMeta[i].opacity;comp.drawImage(temp,0,0)}comp.globalAlpha=1;
     if(editing){for(let i=activeLayer-1;i>=0;i--){if(!frameMeta[i]?.visible)continue;const temp=document.createElement('canvas');temp.width=canvas.width;temp.height=canvas.height;temp.getContext('2d').putImageData(frames[frame].layers[i],0,0);over.globalAlpha=frameMeta[i].opacity;over.drawImage(temp,0,0)}over.globalAlpha=1;canvas.style.opacity=frameMeta[activeLayer].opacity;canvas.style.visibility=frameMeta[activeLayer].visible?'visible':'hidden';overlay.style.visibility='visible'}else overlay.style.visibility='hidden';drawNavigator();drawTileModePreview();
   }
+
+  function toggleOnionSkin() {onion = !onion;  const btn = $('#onionBtn');if (btn) btn.style.color = onion ? 'var(--green)' : '';renderComposite();}
+  function setOnionDirection(direction) {if (direction !== 'previous' && direction !== 'next') return;onionDirection = direction;updateOnionDirectionButton();renderComposite();}
+  
   function renderFrames(){const host=$('#frames');host.innerHTML='';frames.forEach((f,i)=>{const b=document.createElement('button');b.className='frame'+(i===activeFrame?' active':'');b.innerHTML=`<canvas width="${canvas.width}" height="${canvas.height}"></canvas><span>Quadro ${String(i+1).padStart(2,'0')}</span>`;const fc=b.querySelector('canvas'),fx=fc.getContext('2d');for(let j=f.layers.length-1;j>=0;j--){const meta=f.meta[j];if(!meta?.visible)continue;const temp=document.createElement('canvas');temp.width=canvas.width;temp.height=canvas.height;temp.getContext('2d').putImageData(f.layers[j],0,0);fx.globalAlpha=meta.opacity;fx.drawImage(temp,0,0)}fx.globalAlpha=1;b.onclick=()=>selectFrame(i);host.append(b)});updateDimensions()}
+  function selectLayer(i) { if (i < 0 || i >= layers.length) return; storeActive(); activeLayer = i; applyActiveLayerOpacity(); ctx.putImageData(activeImage(), 0, 0); $('#opacity').value = Math.round(layers[i].opacity * 100); $('#opacityOut').textContent = $('#opacity').value + '%'; renderLayers(); renderComposite();}
   function selectFrame(i){storeActive();activeFrame=i;layers=frames[i].meta;activeLayer=Math.min(activeLayer,layers.length-1);applyActiveLayerOpacity();ctx.putImageData(activeImage(),0,0);selection=null;renderLayers();renderComposite();renderFrames()}
-  function renderLayers(){const host=$('#layers');host.innerHTML='';layers.forEach((l,i)=>{const row=document.createElement('div');row.className='layer'+(i===activeLayer?' active':'')+(l.locked?' locked':'');row.innerHTML=`<input class="layer-visible" type="checkbox" ${l.visible?'checked':''} aria-label="Mostrar camada"><div class="layer-thumb"></div><span class="layer-name" title="Duplo clique para renomear">${l.name}</span><button class="layer-lock" title="${l.locked?'Desbloquear':'Bloquear'} camada" aria-label="${l.locked?'Desbloquear':'Bloquear'} camada">${l.locked?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>'}</button><button class="layer-delete" title="Excluir camada" aria-label="Excluir camada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6m4-6v6"/></svg></button>`;row.querySelector('.layer-visible').onchange=e=>{l.visible=e.target.checked;renderComposite();renderFrames()};row.querySelector('.layer-lock').onclick=e=>{e.stopPropagation();l.locked=!l.locked;renderLayers()};row.querySelector('.layer-name').ondblclick=e=>{e.stopPropagation();const name=prompt('Nome da camada:',l.name);if(name?.trim()){l.name=name.trim();renderLayers()}};row.querySelector('.layer-delete').onclick=e=>{e.stopPropagation();if(layers.length===1)return;pushStructureUndo();layers.splice(i,1);frames[activeFrame].layers.splice(i,1);activeLayer=Math.min(activeLayer,layers.length-1);applyActiveLayerOpacity();ctx.putImageData(activeImage(),0,0);renderLayers();renderComposite();renderFrames()};row.onclick=e=>{if(e.target.closest('button,input'))return;storeActive();activeLayer=i;applyActiveLayerOpacity();ctx.putImageData(activeImage(),0,0);$('#opacity').value=Math.round(layers[i].opacity*100);$('#opacityOut').textContent=$('#opacity').value+'%';renderLayers();renderComposite()};host.append(row)});$('#layerCount').textContent=layers.length;$('#opacity').value=Math.round(layers[activeLayer].opacity*100);$('#opacityOut').textContent=$('#opacity').value+'%'}
+  function renderLayers(){const host=$('#layers');host.innerHTML='';layers.forEach((l,i)=>{const row=document.createElement('div');row.className='layer'+(i===activeLayer?' active':'')+(l.locked?' locked':'');row.innerHTML=`<input class="layer-visible" type="checkbox" ${l.visible?'checked':''} aria-label="Mostrar camada"><div class="layer-thumb"></div><span class="layer-name" title="Duplo clique para renomear">${l.name}</span><button class="layer-lock" title="${l.locked?'Desbloquear':'Bloquear'} camada" aria-label="${l.locked?'Desbloquear':'Bloquear'} camada">${l.locked?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>'}</button><button class="layer-delete" title="Excluir camada" aria-label="Excluir camada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6m4-6v6"/></svg></button>`;row.querySelector('.layer-visible').onchange=e=>{l.visible=e.target.checked;renderComposite();renderFrames()};row.querySelector('.layer-lock').onclick=e=>{e.stopPropagation();l.locked=!l.locked;renderLayers()};row.querySelector('.layer-name').ondblclick=e=>{e.stopPropagation();const name=prompt('Nome da camada:',l.name);if(name?.trim()){l.name=name.trim();renderLayers()}};row.querySelector('.layer-delete').onclick=e=>{e.stopPropagation();if(layers.length===1)return;pushStructureUndo();layers.splice(i,1);frames[activeFrame].layers.splice(i,1);activeLayer=Math.min(activeLayer,layers.length-1);applyActiveLayerOpacity();ctx.putImageData(activeImage(),0,0);renderLayers();renderComposite();renderFrames()};row.onclick=e=>{if(e.target.closest('button,input'))return;selectLayer(i);storeActive();activeLayer=i;applyActiveLayerOpacity();ctx.putImageData(activeImage(),0,0);$('#opacity').value=Math.round(layers[i].opacity*100);$('#opacityOut').textContent=$('#opacity').value+'%';renderLayers();renderComposite()};host.append(row)});$('#layerCount').textContent=layers.length;$('#opacity').value=Math.round(layers[activeLayer].opacity*100);$('#opacityOut').textContent=$('#opacity').value+'%'}
   function updateDimensions(){document.querySelector('.file-name .muted').textContent=`· ${canvas.width} × ${canvas.height} px`;document.querySelector('.statusbar span:last-child').textContent=`${canvas.width} × ${canvas.height} px`;shapePreview.width=gridOverlay.width=cursorPreview.width=canvas.width;shapePreview.height=gridOverlay.height=cursorPreview.height=canvas.height;drawGrid();updateColorSwatches();syncFpsDisplay()}
   function currentFps(){return Math.max(1,Math.min(60,+$('#fps').value||8))}
   function syncFpsDisplay(){$('#fpsValue').textContent=currentFps()}
@@ -96,12 +102,12 @@
   function cutSelection(){if(layers[activeLayer].locked||!copyToClipboard())return;pushUndo();const image=ctx.getImageData(0,0,canvas.width,canvas.height);for(const i of selection.points)image.data.fill(0,i*4,i*4+4);ctx.putImageData(image,0,0);storeActive();renderComposite();renderFrames()}
   function pasteSelection(){if(layers[activeLayer].locked||!selectionClipboard)return;const anchor=selectionBounds(),w=selectionClipboard.width,h=selectionClipboard.height,x=anchor?anchor[0]:Math.floor((canvas.width-w)/2),y=anchor?anchor[1]:Math.floor((canvas.height-h)/2);pushUndo();const temp=document.createElement('canvas');temp.width=w;temp.height=h;const t=temp.getContext('2d');t.putImageData(selectionClipboard.image,0,0);ctx.drawImage(temp,x,y);const points=[];for(const i of selectionClipboard.mask){const px=i%w+x,py=(i/w|0)+y;if(px>=0&&py>=0&&px<canvas.width&&py<canvas.height)points.push(py*canvas.width+px)}selection={points,mask:new Set(points)};storeActive();renderComposite();renderFrames();drawSelection();setTool('move')}
 
-  canvas.addEventListener('pointerdown',e=>{e.preventDefault();canvas.setPointerCapture(e.pointerId);if(e.button===1||(e.button===0&&spaceDown)){panning=true;panPoint={x:e.clientX,y:e.clientY};stage.classList.add('panning');return}const p=point(e);clearCursorPreview();start=p;last=p;shapeEnd=p;drawing=true;if(tool==='picker'){const d=ctx.getImageData(p.x,p.y,1,1).data;setPrimaryColor('#'+[...d].slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join(''));drawing=false;return}if(layers[activeLayer].locked&&!['magic','picker'].includes(tool)){drawing=false;return}if(tool==='fill'||tool==='smartFill'){pushUndo();tool==='fill'?fill(p.x,p.y):smartFill(p.x,p.y);storeActive();renderComposite();renderFrames();drawing=false;return}if(tool==='magic'){const points=floodSelect(p.x,p.y);if(e.shiftKey&&selection?.points){selection.points=[...new Set([...selection.points,...points])];selection.mask=new Set(selection.points)}else selection={points,mask:new Set(points)};drawSelection();drawing=false;return}if(tool==='select'){selection={rect:[p.x,p.y,p.x,p.y],points:[]};drawSelection();return}if(tool==='move'){drawing=false;moveOrigin=p;moveBaseImage=ctx.getImageData(0,0,canvas.width,canvas.height);moveGhost=buildMoveGhost();if(selection?.points?.length){const cleared=ctx.getImageData(0,0,canvas.width,canvas.height);for(const i of selection.points)cleared.data.fill(0,i*4,i*4+4);ctx.putImageData(cleared,0,0)}else ctx.clearRect(0,0,canvas.width,canvas.height);return}pushUndo();pixelPerfectStroke=tool==='pencil'&&$('#pixelPerfect').checked&&+$('#brushSize').value===1;strokePath=tool==='pencil'?[p]:[];if(tool==='pencil'){if(pixelPerfectStroke)renderPixelPerfectPreview();else paint(p.x,p.y)}if(tool==='eraser')erase(p.x,p.y)});
-  canvas.addEventListener('pointermove',e=>{if(panning){panX+=e.clientX-panPoint.x;panY+=e.clientY-panPoint.y;panPoint={x:e.clientX,y:e.clientY};wrap.style.transform=`translate(${panX}px,${panY}px)`;return}const p=point(e);$('#coords').textContent=`x: ${p.x}   y: ${p.y}`;if(!drawing&&tool!=='move')drawCursorPreview(p);if(tool==='move'&&moveOrigin){renderMovePreview(p);return}if(tool==='select'&&drawing){const x0=Math.min(start.x,p.x),y0=Math.min(start.y,p.y),x1=Math.max(start.x,p.x),y1=Math.max(start.y,p.y);selection.rect=[x0,y0,x1,y1];drawSelection();return}if(!drawing)return;if(['line','rectangle','circle'].includes(tool)){shapeEnd=p;renderShapePreview(p);return}if(tool==='pencil'){drawLine(last.x,last.y,p.x,p.y,$('#primaryColor').value,true,pixelPerfectStroke);last=p;if(pixelPerfectStroke)renderPixelPerfectPreview()}else if(tool==='eraser'){eraseLine(last.x,last.y,p.x,p.y);last=p}});
+  canvas.addEventListener('pointerdown',e=>{e.preventDefault();canvas.setPointerCapture(e.pointerId);if(e.button===1||(e.button===0&&spaceDown)){panning=true;panPoint={x:e.clientX,y:e.clientY};stage.classList.add('panning');return}const p=point(e);clearCursorPreview();start=p;last=p;shapeEnd=p;drawing=true;if(tool==='picker'){const d=ctx.getImageData(p.x,p.y,1,1).data;setPrimaryColor('#'+[...d].slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join(''));drawing=false;return}if(layers[activeLayer].locked&&!['magic','picker'].includes(tool)){drawing=false;return}if(tool==='fill'||tool==='smartFill'){pushUndo();tool==='fill'?fill(p.x,p.y):smartFill(p.x,p.y);storeActive();renderComposite();renderFrames();drawing=false;return}if(tool==='magic'){const points=floodSelect(p.x,p.y);if(e.shiftKey&&selection?.points){selection.points=[...new Set([...selection.points,...points])];selection.mask=new Set(selection.points)}else selection={points,mask:new Set(points)};drawSelection();drawing=false;return}if(tool==='select'){selection={rect:[p.x,p.y,p.x,p.y],points:[]};drawSelection();return}if(tool==='move'){drawing=false;moveOrigin=p;moveBaseImage=ctx.getImageData(0,0,canvas.width,canvas.height);moveGhost=buildMoveGhost();moveStarted=false;return}pushUndo();pixelPerfectStroke=tool==='pencil'&&$('#pixelPerfect').checked&&+$('#brushSize').value===1;strokePath=tool==='pencil'?[p]:[];if(tool==='pencil'){if(pixelPerfectStroke)renderPixelPerfectPreview();else paint(p.x,p.y)}if(tool==='eraser')erase(p.x,p.y)});
+  canvas.addEventListener('pointermove',e=>{if(panning){panX+=e.clientX-panPoint.x;panY+=e.clientY-panPoint.y;panPoint={x:e.clientX,y:e.clientY};wrap.style.transform=`translate(${panX}px,${panY}px)`;return}const p=point(e);$('#coords').textContent=`x: ${p.x}   y: ${p.y}`;if(!drawing&&tool!=='move')drawCursorPreview(p);if(tool==='move'&&moveOrigin){if(p.x!==moveOrigin.x||p.y!==moveOrigin.y){if(!moveStarted){if(selection?.points?.length){const cleared=ctx.getImageData(0,0,canvas.width,canvas.height);for(const i of selection.points)cleared.data.fill(0,i*4,i*4+4);ctx.putImageData(cleared,0,0)}else ctx.clearRect(0,0,canvas.width,canvas.height);moveStarted=true}renderMovePreview(p)}return}if(tool==='select'&&drawing){const x0=Math.min(start.x,p.x),y0=Math.min(start.y,p.y),x1=Math.max(start.x,p.x),y1=Math.max(start.y,p.y);selection.rect=[x0,y0,x1,y1];drawSelection();return}if(!drawing)return;if(['line','rectangle','circle'].includes(tool)){shapeEnd=p;renderShapePreview(p);return}if(tool==='pencil'){drawLine(last.x,last.y,p.x,p.y,$('#primaryColor').value,true,pixelPerfectStroke);last=p;if(pixelPerfectStroke)renderPixelPerfectPreview()}else if(tool==='eraser'){eraseLine(last.x,last.y,p.x,p.y);last=p}});
   canvas.addEventListener('pointerup',e=>{if(tool!=='move'&&!panning&&!['picker','magic','select'].includes(tool))drawCursorPreview(point(e))});
   canvas.addEventListener('pointerleave',clearCursorPreview);
-  canvas.addEventListener('pointerup',e=>{if(panning){panning=false;panPoint=null;drawing=false;stage.classList.remove('panning');return}const p=point(e);if(tool==='move'&&moveOrigin){const dx=p.x-moveOrigin.x,dy=p.y-moveOrigin.y;undo.push({kind:'image',frameIndex:activeFrame,layerIndex:activeLayer,image:moveBaseImage});if(undo.length>50)undo.shift();redo=[];ctx.drawImage(moveGhost,dx,dy);preview.clearRect(0,0,canvas.width,canvas.height);moveGhost=null;moveGhostBounds=null;moveBaseImage=null;moveOrigin=null;selection=null;drawing=false;pixelPerfectStroke=false;storeActive();renderComposite();renderFrames();drawSelection();return}if(tool==='select'&&selection){const x0=Math.min(start.x,p.x),y0=Math.min(start.y,p.y),x1=Math.max(start.x,p.x),y1=Math.max(start.y,p.y);selection={rect:[x0,y0,x1,y1],points:Array.from({length:(x1-x0+1)*(y1-y0+1)},(_,i)=>(y0+Math.floor(i/(x1-x0+1)))*canvas.width+x0+i%(x1-x0+1))};drawing=false;drawSelection();return}if(drawing&&['line','rectangle','circle'].includes(tool)){shape(p);preview.clearRect(0,0,canvas.width,canvas.height)}if(drawing){if(pixelPerfectStroke)renderPixelPerfectPreview(true);drawing=false;pixelPerfectStroke=false;preview.clearRect(0,0,canvas.width,canvas.height);storeActive();renderComposite();renderFrames()}});
-  canvas.addEventListener('pointercancel',()=>{strokeErase=false;drawing=false;pixelPerfectStroke=false;if(moveBaseImage){ctx.putImageData(moveBaseImage,0,0);moveBaseImage=null;moveGhost=null;moveGhostBounds=null;moveOrigin=null;preview.clearRect(0,0,canvas.width,canvas.height);renderComposite();drawSelection()}if(panning){panning=false;panPoint=null;stage.classList.remove('panning')}});
+  canvas.addEventListener('pointerup',e=>{if(panning){panning=false;panPoint=null;drawing=false;stage.classList.remove('panning');return}const p=point(e);if(tool==='move'&&moveOrigin){if(!moveStarted){moveGhost=null;moveGhostBounds=null;moveBaseImage=null;moveOrigin=null;drawing=false;return}const dx=p.x-moveOrigin.x,dy=p.y-moveOrigin.y;undo.push({kind:'image',frameIndex:activeFrame,layerIndex:activeLayer,image:moveBaseImage});if(undo.length>50)undo.shift();redo=[];ctx.drawImage(moveGhost,dx,dy);preview.clearRect(0,0,canvas.width,canvas.height);moveGhost=null;moveGhostBounds=null;moveBaseImage=null;moveOrigin=null;moveStarted=false;selection=null;drawing=false;pixelPerfectStroke=false;storeActive();renderComposite();renderFrames();drawSelection();return}if(tool==='select'&&selection){const x0=Math.min(start.x,p.x),y0=Math.min(start.y,p.y),x1=Math.max(start.x,p.x),y1=Math.max(start.y,p.y);selection={rect:[x0,y0,x1,y1],points:Array.from({length:(x1-x0+1)*(y1-y0+1)},(_,i)=>(y0+Math.floor(i/(x1-x0+1)))*canvas.width+x0+i%(x1-x0+1))};drawing=false;drawSelection();return}if(drawing&&['line','rectangle','circle'].includes(tool)){shape(p);preview.clearRect(0,0,canvas.width,canvas.height)}if(drawing){if(pixelPerfectStroke)renderPixelPerfectPreview(true);drawing=false;pixelPerfectStroke=false;preview.clearRect(0,0,canvas.width,canvas.height);storeActive();renderComposite();renderFrames()}});
+  canvas.addEventListener('pointercancel',()=>{strokeErase=false;drawing=false;pixelPerfectStroke=false;if(moveBaseImage){ctx.putImageData(moveBaseImage,0,0);moveBaseImage=null;moveGhost=null;moveGhostBounds=null;moveOrigin=null;moveStarted=false;preview.clearRect(0,0,canvas.width,canvas.height);renderComposite();drawSelection()}if(panning){panning=false;panPoint=null;stage.classList.remove('panning')}});
   $('#tools').onclick=e=>{const b=e.target.closest('[data-tool]');if(b)setTool(b.dataset.tool)};
   $('#brushSize').oninput=e=>$('#brushOut').textContent=`${e.target.value} px`;
   $('#primaryColor').addEventListener('input',updateColorSwatches);$('#secondaryColor').addEventListener('input',updateColorSwatches);
@@ -261,12 +267,24 @@ $('#newBtn').onclick = () => {
   const historyShortcut = command && (key === 'z' || key === 'y');
   if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) && !historyShortcut) return;
 
+  if (!command && !e.altKey && e.key === '?' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) && !document.activeElement.isContentEditable) {
+    e.preventDefault();
+    document.querySelector('#shortcutsBtn')?.click();
+    return;
+  }
+
   if (!command && !e.altKey && !e.shiftKey && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) && !document.activeElement.isContentEditable) {
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
       const nextFrame = activeFrame + (e.key === 'ArrowLeft' ? -1 : 1);
       if (nextFrame >= 0 && nextFrame < frames.length) selectFrame(nextFrame);
       return;
+    }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    const nextLayer = activeLayer + (e.key === 'ArrowUp' ? -1 : 1);
+    if (nextLayer >= 0 && nextLayer < layers.length) selectLayer(nextLayer);
+    return;
     }
   }
 
@@ -326,12 +344,58 @@ $('#newBtn').onclick = () => {
     renderComposite();
     renderFrames();
   }
+  const isEditable =
+  ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) ||
+  document.activeElement.isContentEditable;
+
+  // Ctrl + Enter (ou Cmd + Enter) para Play / Pause
+  if (command && e.key === 'Enter') {
+    e.preventDefault();
+    $('#playBtn').click();
+    return;
+  }
+
+  if (!command && !e.altKey && !e.shiftKey && !isEditable) {
+    // Ativar / desativar Onion Skin com 'O'
+    if (key === 'o') {
+      e.preventDefault();
+      toggleOnionSkin();
+      return;
+    }
+
+    // Direção anterior com ','
+    if (e.key === ',' || e.code === 'Comma') {
+      e.preventDefault();
+      setOnionDirection('previous');
+      return;
+    }
+
+    // Direção posterior com '.'
+    if (e.key === '.' || e.code === 'Period') {
+      e.preventDefault();
+      setOnionDirection('next');
+      return;
+    }
+  }
 });
 
 document.addEventListener('keyup', e => {
   if (e.code === 'Space') spaceDown = false;
 });
 
+document.addEventListener('change', (e) => {
+  if (e.target instanceof HTMLInputElement && e.target.type === 'checkbox') {
+    e.target.blur();
+  }
+});
+const activeEl = document.activeElement;
+const isCheckbox = activeEl instanceof HTMLInputElement && activeEl.type === 'checkbox';
+const isTypingField =
+  activeEl &&
+  !isCheckbox &&
+  (['TEXTAREA', 'SELECT'].includes(activeEl.tagName) ||
+    (activeEl.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'submit'].includes(activeEl.type)) ||
+    activeEl.isContentEditable);
 
 
 
@@ -359,3 +423,90 @@ document.addEventListener('keyup', e => {
     ctx.putImageData(activeImage(),0,0);$('#widthInput').value=canvas.width;$('#heightInput').value=canvas.height;if(mode==='replace'){undo=[];redo=[]}selection=null;pendingSpriteSheet=null;renderLayers();renderComposite();renderFrames();sheetDialog.close()};  updateColorSwatches();renderLayers();renderFrames();renderComposite();setZoom(8);
   ['#widthInput', '#heightInput'].forEach((selector) => {$(selector).addEventListener('keydown', (e) => {if (e.key === 'Enter') {event.preventDefault();$('#resizeBtn').click();}})});
 })();
+
+
+const shortcutGroups = [
+  {
+    title: 'Ferramentas',
+    items: [
+      { keys: ['P'], label: 'Lápis' },
+      { keys: ['E'], label: 'Borracha' },
+      { keys: ['B'], label: 'Preencher (Balde)' },
+      { keys: ['Shift', 'B'], label: 'Preenchimento inteligente' },
+      { keys: ['L'], label: 'Linha' },
+      { keys: ['R'], label: 'Retângulo' },
+      { keys: ['C'], label: 'Círculo' },
+      { keys: ['G'], label: 'Conta-gotas' },
+      { keys: ['S'], label: 'Seleção' },
+      { keys: ['M'], label: 'Mover' },
+      { keys: ['W'], label: 'Varinha mágica' },
+    ],
+  },
+  {
+    title: 'Cores e Paleta',
+    items: [
+      { keys: ['X'], label: 'Trocar cor primária e secundária' },
+      { keys: ['1', '–', '9'], label: 'Selecionar cor da paleta' },
+    ],
+  },
+  {
+    title: 'Navegação, Quadros e Camadas',
+    items: [
+      { keys: ['←', '→'], label: 'Quadros anterior / seguinte' },
+      { keys: ['↑', '↓'], label: 'Camada anterior / seguinte' },
+      { keys: ['O'], label: 'Ativar / desativar Onion Skin' },
+      { keys: [','], label: 'Onion Skin: quadro anterior' },
+      { keys: ['.'], label: 'Onion Skin: quadro seguinte' },
+      { keys: ['Ctrl', 'Enter'], label: 'Reproduzir / Pausar animação' },
+      { keys: ['Space', '+', 'Arrastar'], label: 'Mover visualização (Pan)' },
+    ],
+  },
+  {
+    title: 'Edição e Projeto',
+    items: [
+      { keys: ['Ctrl', 'Z'], label: 'Desfazer' },
+      { keys: ['Ctrl', 'Y'], label: 'Refazer' },
+      { keys: ['Ctrl', 'C'], label: 'Copiar seleção' },
+      { keys: ['Ctrl', 'X'], label: 'Recortar seleção' },
+      { keys: ['Ctrl', 'V'], label: 'Colar seleção' },
+      { keys: ['Ctrl', 'S'], label: 'Salvar projeto' },
+      { keys: ['Delete'], label: 'Apagar área selecionada' },
+      { keys: ['Esc'], label: 'Cancelar seleção' },
+      { keys: ['?'], label: 'Abrir este menu de atalhos' },
+    ],
+  },
+];
+
+function renderShortcutsMenu() {
+  const host = document.querySelector('#shortcutsList');
+  if (!host) return;
+  host.innerHTML = shortcutGroups
+    .map(
+      (group) => `
+      <div class="shortcuts-group">
+        <div class="shortcuts-group-title">${group.title}</div>
+        ${group.items
+          .map(
+            (item) => `
+          <div class="shortcut-row">
+            <span>${item.label}</span>
+            <span class="shortcut-keys">${item.keys.map((k) => `<span class="kbd">${k}</span>`).join('')}</span>
+          </div>
+        `
+          )
+          .join('')}
+      </div>
+    `
+    )
+    .join('');
+}
+
+const shortcutsDialog = document.querySelector('#shortcutsDialog');
+document.querySelector('#shortcutsBtn')?.addEventListener('click', () => {
+  renderShortcutsMenu();
+  shortcutsDialog?.showModal();
+});
+document.querySelector('#closeShortcutsBtn')?.addEventListener('click', () => shortcutsDialog?.close());
+shortcutsDialog?.addEventListener('click', (e) => {
+  if (e.target === shortcutsDialog) shortcutsDialog.close();
+});

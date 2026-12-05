@@ -1,11 +1,9 @@
-# Ver.: 0.1.8
+# Ver.: 0.1.12
 ## Para fazer
-
-- Criar atalhos que faltam
 
 
 ## Bugs
-- Sempre que eu clico em um camada, os atalhos param de funcionar, preciso clicar em outro lugar para eles voltarem a selecionar uma ferramenta
+
 
 ## Feito
 - 0.1.1 - Colocar as 10 primeiras cores da paleta para serem selecionadas com os números 0 à 9 e arrumar um jeito de permitir reordenar as cores arrastando elas.
@@ -17,3 +15,6 @@
 - 0.1.7 - Criado um novo seletor de cores
 - 0.1.8 - Ao abrir imagem / spritesheet, e escolher Novo, ele abre com duas camadas, é pra abrir com só 1.
 - 0.1.9 - Fazer o zoom focar no ponto do mouse
+- 0.1.10 - Sempre que eu clico em um camada, os atalhos param de funcionar, preciso clicar em outro lugar para eles voltarem a selecionar uma ferramenta
+- 0.1.11 - Criado botão para visualizar os atalhos da aplicação
+- 0.1.12 - Ao clicar em Mover e clicar na imagem, ela some, só reaparece ao mover ela.

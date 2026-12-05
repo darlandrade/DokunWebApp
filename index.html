@@ -13,7 +13,7 @@
     <div class="file-name"><span class="status-dot"></span><span id="docName">Sem título</span><span class="muted">· 32 × 32 px</span></div>
     <div class="top-actions"><button class="quiet" id="newBtn"><svg width="32px" height="32px" viewBox="0 0 32 32" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:sketch="http://www.bohemiancoding.com/sketch/ns">
     
-    <title>new</title>
+    <title>Novo</title>
     <desc>Created with Sketch Beta.</desc>
     <defs>
 
@@ -66,7 +66,11 @@
   <button id="clearPaletteBtn" title="Limpar paleta">Limpar</button>
   <input id="paletteInput" type="file" accept=".gpl,.pal,.hex,.txt" hidden="">
 </div><div class="palette" id="palette"></div></div>
-      <div class="left-footer"><span class="kbd">B</span> Lápis <span class="kbd">E</span> Borracha</div>
+      <div class="left-footer">
+  <span class="kbd">P</span> Lápis
+  <span class="kbd">E</span> Borracha
+  <button type="button" id="shortcutsBtn" class="shortcuts-trigger" title="Ver atalhos de teclado" aria-label="Ver atalhos de teclado">?</button>
+</div>
     </aside>
 
     <section class="center">
@@ -123,6 +127,7 @@
   </main>
   <dialog id="sheetDialog" class="sheet-dialog"><form method="dialog"><h2>Recortar sprite sheet</h2><p id="sheetSizeInfo"></p><div class="sheet-fields"><label>Largura do frame<input id="sheetFrameW" type="number" min="1" value="32"></label><span>×</span><label>Altura do frame<input id="sheetFrameH" type="number" min="1" value="32"></label></div><div class="sheet-fields sheet-spacing"><label>Espaçamento X<input id="sheetSpacingX" type="number" min="0" value="0"></label><label>Espaçamento Y<input id="sheetSpacingY" type="number" min="0" value="0"></label></div><div class="sheet-preview-wrap"><canvas id="sheetPreview" aria-label="Prévia dos recortes"></canvas></div><div class="sheet-destination"><span class="sheet-destination-title">Destino dos frames</span><div class="sheet-destination-modes"><label><input type="radio" name="sheetDestination" value="replace"> Substituir os frames atuais</label><label><input type="radio" name="sheetDestination" value="insert" checked> Adicionar frames ao projeto</label></div><label class="sheet-start-frame">Inserir a partir do frame<input id="sheetStartFrame" type="number" min="1" value="1"></label><p id="sheetDestinationInfo"></p><fieldset id="sheetSizeOptions" hidden><legend>Frames maiores que o canvas</legend><label><input type="radio" name="sheetSizeMode" value="expand" checked> Expandir o canvas para caber os frames</label><label><input type="radio" name="sheetSizeMode" value="clip"> Manter o canvas atual e cortar o que passar dele</label></fieldset></div><label class="sheet-empty-option"><input id="skipEmptyFrames" type="checkbox" checked> Ignorar quadros totalmente transparentes</label><p id="sheetCountInfo" class="sheet-count"></p><div class="sheet-dialog-actions"><button value="cancel" class="quiet">Cancelar</button><button id="sheetImportBtn" value="import" class="export">Importar quadros</button></div></form></dialog>
   <dialog id="imageImportDialog" class="sheet-dialog image-import-dialog"><form method="dialog"><h2>Abrir imagem</h2><p id="imageImportInfo"></p><fieldset><legend>Destino da imagem</legend><label><input type="radio" name="imageImportMode" value="replace"> Começar um novo projeto (substituir)</label><label><input type="radio" name="imageImportMode" value="add" checked> Adicionar ao projeto atual</label></fieldset><fieldset id="imageFrameOptions"><legend>Adicionar em</legend><label><input type="radio" name="imageFrameMode" value="current" checked> Frame atual</label><label><input type="radio" name="imageFrameMode" value="new"> Novo frame</label></fieldset><fieldset id="imageSizeOptions" hidden><legend>Imagem maior que o canvas</legend><label><input type="radio" name="imageSizeMode" value="expand" checked> Expandir o canvas para caber a imagem</label><label><input type="radio" name="imageSizeMode" value="clip"> Manter o canvas atual e cortar o que passar dele</label></fieldset><div class="sheet-dialog-actions"><button type="button" id="cancelImageImport" class="quiet">Cancelar</button><button type="button" id="confirmImageImport" class="export">Importar imagem</button></div></form></dialog>
+  <dialog id="shortcutsDialog" class="sheet-dialog shortcuts-dialog"><form method="dialog"><header class="shortcuts-header"><div><span class="eyebrow">REFERÊNCIA RÁPIDA</span><h2>Atalhos de teclado</h2></div><button type="button" id="closeShortcutsBtn" class="shortcuts-close" aria-label="Fechar">×</button></header><div id="shortcutsList" class="shortcuts-grid"></div></form></dialog>
   <script src="app.js"></script>
 </body>
 </html>
