@@ -1,133 +1,666 @@
 <!doctype html>
 <html lang="pt-BR">
+
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#17191d">
-  <title>Dukon Pixl — editor de pixel art</title>
-  <link rel="stylesheet" href="styles.css">
-</head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#17191d">
+	<title>Mirkon Pixl</title>
+	<link rel="stylesheet" href="styles.css"> </head>
+
 <body>
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="Dukon Pixl início"><span class="brand-mark">D</span><span>Dukon <b>Pixl</b></span></a>
-    <div class="file-name"><span class="status-dot"></span><span id="docName">Sem título</span><span class="muted">· 32 × 32 px</span></div>
-    <div class="top-actions"><button class="quiet" id="newBtn"><svg width="32px" height="32px" viewBox="0 0 32 32" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:sketch="http://www.bohemiancoding.com/sketch/ns">
-    
-    <title>Novo</title>
-    <desc>Created with Sketch Beta.</desc>
-    <defs>
+	<header class="topbar"> <a class="brand" href="#" aria-label="Mirkon Pixl início"><span class="brand-mark">M</span><span>Mirkon<b>Pixl</b></span></a>
+		<div class="file-name"><span class="status-dot"></span><span id="docName">Sem título</span><span class="muted">· 32 × 32 px</span></div>
+		<div class="top-actions">
+			<button class="quiet" id="newBtn">
+				<svg width="32px" height="32px" viewBox="0 0 32 32">
+					<g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" sketch:type="MSPage">
+						<g id="Icon-Set" sketch:type="MSLayerGroup" transform="translate(-516.000000, -99.000000)" fill="#fff">
+							<path d="M527.786,122.02 L522.414,125.273 C521.925,125.501 521.485,125.029 521.713,124.571 L524.965,119.195 L527.786,122.02 L527.786,122.02 Z M537.239,106.222 L540.776,109.712 L529.536,120.959 C528.22,119.641 526.397,117.817 526.024,117.444 L537.239,106.222 L537.239,106.222 Z M540.776,102.683 C541.164,102.294 541.793,102.294 542.182,102.683 L544.289,104.791 C544.677,105.18 544.677,105.809 544.289,106.197 L542.182,108.306 L538.719,104.74 L540.776,102.683 L540.776,102.683 Z M524.11,117.068 L519.81,125.773 C519.449,126.754 520.233,127.632 521.213,127.177 L529.912,122.874 C530.287,122.801 530.651,122.655 530.941,122.365 L546.396,106.899 C547.172,106.124 547.172,104.864 546.396,104.088 L542.884,100.573 C542.107,99.797 540.85,99.797 540.074,100.573 L524.619,116.038 C524.328,116.329 524.184,116.693 524.11,117.068 L524.11,117.068 Z M546,111 L546,127 C546,128.099 544.914,129.012 543.817,129.012 L519.974,129.012 C518.877,129.012 517.987,128.122 517.987,127.023 L517.987,103.165 C517.987,102.066 518.902,101 520,101 L536,101 L536,99 L520,99 C517.806,99 516,100.969 516,103.165 L516,127.023 C516,129.22 517.779,131 519.974,131 L543.817,131 C546.012,131 548,129.196 548,127 L548,111 L546,111 L546,111 Z" id="new" sketch:type="MSShapeGroup"> </path>
+						</g>
+					</g>
+				</svg>
+			</button>
+			<button class="quiet" title="Abrir imagem" id="openBtn">
+				<svg fill="#fff" width="32px" height="32px" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+					<path d="M25.723 176.132c.283-8.428-.284-85.83-.284-95.335 0-9.505 8.156-17.14 17.993-17.327 9.837-.188 55.149.172 55.149.172 1.103.008 2.622.656 3.4 1.447L120.47 83.86c1.164 1.183 3.452 2.092 5.107 2.03 0 0 44.654-1.705 54.282-1.705 9.628 0 17.035 8.52 17.035 16.647 0 8.127.489 14.842.489 14.842a1.92 1.92 0 0 0 2.109 1.809s.86-.386 15.122-.1c14.263.288 21.126 13.712 14.263 24.258-6.863 10.546-24.24 36.296-28.111 41.618-3.872 5.322-7.694 8.812-15.074 8.253-7.38-.56-132.897.813-142.36.813-9.465 0-17.893-7.765-17.61-16.193zm18.006-93.708l-.71 75.569c-.01 1.113.454 1.25 1.038.316 0 0 18.173-29.148 21.523-33.172 3.35-4.025 7.78-7.653 14.48-7.653s99.329-.614 99.329-.614 1.173-14.187-.386-15.627c-1.559-1.44-61.818-.43-61.818-.43-1.099.018-2.659-.584-3.468-1.344L94.33 81.244c-.808-.76-2.36-1.366-3.466-1.354l-45.114.505a2.054 2.054 0 0 0-2.02 2.03zm9.33 93.533l130.564.154c1.112.001 2.52-.736 3.154-1.647l27.435-39.435c.631-.907.251-1.65-.855-1.653l-132.038-.268c-1.097-.003-2.494.742-3.101 1.662l-26.066 39.518c-.609.923-.2 1.668.908 1.67z" fill-rule="evenodd"></path>
+				</svg>
+			</button>
+			<button class="quiet" title="Abrir sprite sheet" id="openSheetBtn">
+				<svg version="1.1" id="Uploaded to svgrepo.com" xmlns="http://www.w3.org/2000/svg" width="32px" height="32px" viewBox="0 0 32 32" xml:space="preserve">
+					<style type="text/css">
+					.bentblocks_een {
+						fill: currentColor;
+					}
+					
+					.st0 {
+						fill: currentColor;
+					}
+					</style>
+					<g>
+						<path class="bentblocks_een" d="M8.184,8l-0.792,4H6v8H4v7.926h24V8H8.184z M26,26H6v-4h12v-4h8V26z M26,16h-8.5
+      c-0.825,0-1.5,0.594-1.5,1.41V20H8v-6h18V16z M9.434,12l0.382-2H26v2H9.434z"></path>
+						<rect x="10" y="15.863" class="bentblocks_een" width="4" height="2"></rect>
+					</g>
+				</svg>
+			</button>
+			<input id="fileInput" type="file" accept="image/png,image/jpeg,image/gif,image/bmp" hidden>
+			<input id="sheetInput" type="file" accept="image/png,image/jpeg,image/bmp" hidden>
+			<input id="projectInput" type="file" accept=".mirkonpixl,.json,application/json" hidden>
+			<button class="quiet" id="localProjectsBtn" title="Projetos locais" aria-label="Projetos locais">
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M3.5 6.5h6l2 2h9v10.5a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 19z" />
+					<path d="M3.5 9h17" />
+				</svg>
+			</button>
+			<details class="export-options">
+				<summary>Exportar ▾</summary>
+				<div>
+					<button id="exportGifBtn">GIF animado</button>
+					<button id="exportSheetBtn">Sprite sheet PNG</button>
+				</div>
+			</details>
+			<button class="export" id="exportBtn">PNG <span>↗</span></button>
+		</div>
+	</header>
+	<main class="workspace">
+		<aside class="leftbar">
+			<div class="tool-group">
+				<p class="eyebrow">FERRAMENTAS</p>
+				<div class="tool-grid" id="tools">
+					<button class="tool active" data-tool="pencil" title="Lápis (B)">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="m4 20 4.2-1L19.1 8.1a2.1 2.1 0 0 0-3-3L5.2 16 4 20Z" />
+							<path d="m14.8 6.2 3 3" />
+						</svg><span>Lápis</span></button>
+					<button class="tool" data-tool="eraser" title="Borracha (E)">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="m7 17-3-3a2 2 0 0 1 0-2.8l7.2-7.3a2 2 0 0 1 2.9 0l6 6a2 2 0 0 1 0 2.9L15 19H9l-2-2Z" />
+							<path d="m8 8 8 8M9 19h11" />
+						</svg><span>Borracha</span></button>
+					<button class="tool" data-tool="fill" title="Balde de tinta (P)">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="m4 12 8-8 8 8-8 8-8-8Z" />
+							<path d="m12 4 8 8M4 12h16M19 18c0 1.1-.9 2-2 2s-2-.9-2-2 2-3.2 2-3.2 2 2.1 2 3.2Z" />
+						</svg><span>Balde</span></button>
+					<button class="tool" data-tool="smartFill" title="Preencher cores iguais (Shift + B)">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M4 4h16v16H4zM4 13h8v7H4zM16 3v5M13.5 5.5h5M17 12v3M15.5 13.5h3" />
+						</svg><span>Cor global</span></button>
+					<button class="tool" data-tool="line" title="Linha (L)">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M5 19 19 5M5 16v3h3M16 5h3v3" />
+						</svg><span>Linha</span></button>
+					<button class="tool" data-tool="rectangle" title="Retângulo (R)">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<rect x="4" y="5" width="16" height="14" rx="1" />
+						</svg><span>Retângulo</span></button>
+					<button class="tool" data-tool="circle" title="Círculo (C)">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<circle cx="12" cy="12" r="8" />
+						</svg><span>Círculo</span></button>
+					<button class="tool" data-tool="picker" title="Conta-gotas (G)">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="m14 6 4 4M5 19l3.5-.7L20 6.8 17.2 4 5.7 15.5 5 19Z" />
+							<path d="m13 7 4 4" />
+						</svg><span>Conta-gotas</span></button>
+					<button class="tool" data-tool="select" title="Seleção (S)">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M8 4H5v3M16 4h3v3M19 16v3h-3M5 16v3h3" stroke-dasharray="2 2" />
+							<path d="M9 9h6v6H9z" />
+						</svg><span>Seleção</span></button>
+					<button class="tool" data-tool="move" title="Mover (M)">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M12 3 9 6h2v5H6V9l-3 3 3 3v-2h5v5H9l3 3 3-3h-2v-5h5v2l3-3-3-3v2h-5V6h2l-3-3Z" />
+						</svg><span>Mover</span></button>
+					<button class="tool" data-tool="magic" title="Varinha mágica (W)">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="m5 19 10-10 3 3L8 22H5zM16 3l.7 2.3L19 6l-2.3.7L16 9l-.7-2.3L13 6l2.3-.7L16 3ZM6 3l.5 1.5L8 5l-1.5.5L6 7l-.5-1.5L4 5l1.5-.5L6 3Z" />
+						</svg><span>Varinha</span></button>
+				</div>
+			</div>
+			<div class="brush-section">
+				<p class="eyebrow">PINCEL</p>
+				<label for="brushSize">Tamanho
+					<output id="brushOut">1 px</output>
+				</label>
+				<input type="range" id="brushSize" min="1" max="8" value="1">
+			</div>
+			<div class="color-section">
+				<p class="eyebrow">CORES</p>
+				<div class="swatches">
+					<button id="swapColors" title="Trocar cores (X)" aria-label="Trocar cores">⇄</button>
+					<div class="swatch-row">
+						<label class="color-main" title="Cor principal" style="--swatch-color: #000000;">
+							<input type="color" id="primaryColor" value="#000000">
+						</label>
+						<div class="color-adjustments">
+							<button type="button" data-color-adjust="primaryColor" data-brightness="0.1" title="Clarear cor principal" aria-label="Clarear cor principal">
+								<svg viewBox="0 0 24 24" aria-hidden="true">
+									<circle cx="12" cy="12" r="3"></circle>
+									<path d="M12 2v2m0 16v2M2 12h2m16 0h2m-3-7-1.4 1.4M6.4 17.6 5 19m14 0-1.4-1.4M6.4 6.4 5 5m5 7h4m-2-2v4"></path>
+								</svg>
+							</button>
+							<button type="button" data-color-adjust="primaryColor" data-brightness="-0.1" title="Escurecer cor principal" aria-label="Escurecer cor principal">
+								<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+									<path d="M0 8a8 8 0 0 1 4.71-7.29l.94.94A6.5 6.5 0 0 0 14.35 10.35l.94.94A8 8 0 0 1 0 8Z"></path>
+									<path d="M11.5 7 9 4.5 11.5 2 14 4.5 11.5 7Z"></path>
+								</svg>
+							</button>
+						</div>
+					</div>
+					<div class="swatch-row">
+						<label class="color-secondary" title="Cor secundária" style="--swatch-color: #0045ab;">
+							<input type="color" id="secondaryColor" value="#0045ab">
+						</label>
+						<div class="color-adjustments">
+							<button type="button" data-color-adjust="secondaryColor" data-brightness="0.1" title="Clarear cor secundária" aria-label="Clarear cor secundária">
+								<svg viewBox="0 0 24 24" aria-hidden="true">
+									<circle cx="12" cy="12" r="3"></circle>
+									<path d="M12 2v2m0 16v2M2 12h2m16 0h2m-3-7-1.4 1.4M6.4 17.6 5 19m14 0-1.4-1.4M6.4 6.4 5 5m5 7h4m-2-2v4"></path>
+								</svg>
+							</button>
+							<button type="button" data-color-adjust="secondaryColor" data-brightness="-0.1" title="Escurecer cor secundária" aria-label="Escurecer cor secundária">
+								<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+									<path d="M0 8a8 8 0 0 1 4.71-7.29l.94.94A6.5 6.5 0 0 0 14.35 10.35l.94.94A8 8 0 0 1 0 8Z"></path>
+									<path d="M11.5 7 9 4.5 11.5 2 14 4.5 11.5 7Z"></path>
+								</svg>
+							</button>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="color-hex-editor" id="colorHexEditor" hidden>
+				<header><strong id="colorHexTitle">Cor principal</strong>
+					<button type="button" id="colorHexClose" aria-label="Fechar">×</button>
+				</header>
+				<div class="color-picker-layout">
+					<div class="color-picker-swatches">
+						<button type="button" id="colorPickerPrevious" title="Cor anterior"></button>
+						<button type="button" id="colorPickerCurrent" title="Cor atual"></button>
+					</div>
+					<div class="color-picker-sv" id="colorPickerSv" aria-label="Saturação e brilho"><span></span></div>
+					<div class="color-picker-hue" id="colorPickerHue" role="slider" tabindex="0" aria-label="Matiz" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"><span></span></div>
+				</div>
+				<label for="colorHexValue">HEX
+					<input type="text" id="colorHexValue" value="#000000" maxlength="7" spellcheck="false" autocomplete="off">
+				</label>
+				<div class="color-hex-actions">
+					<button type="button" id="colorHexCancel">Cancelar</button>
+					<button type="button" id="colorHexApply">Aplicar</button>
+				</div>
+			</div>
+			<div class="palette-tools">
+				<button id="addPaletteColor" title="Adicionar cor atual">＋ Cor</button>
+				<button id="importPaletteBtn">Importar</button>
+				<button id="exportPaletteBtn">Exportar</button>
+				<button id="clearPaletteBtn" title="Limpar paleta">Limpar</button>
+				<input id="paletteInput" type="file" accept=".gpl,.pal,.hex,.txt" hidden=""> </div>
+			<div class="palette" id="palette"></div>
+			</div>
+			<div class="left-footer"> <span class="kbd">P</span> Lápis <span class="kbd">E</span> Borracha
+				<button type="button" id="shortcutsBtn" class="shortcuts-trigger" title="Ver atalhos de teclado" aria-label="Ver atalhos de teclado">?</button>
+			</div>
+		</aside>
+		<section class="center">
+			<div class="canvas-toolbar">
+				<div class="tool-context"><span class="context-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.2-1L19.1 8.1a2.1 2.1 0 0 0-3-3L5.2 16 4 20Z"/><path d="m14.8 6.2 3 3"/></svg></span><span id="toolName">Lápis</span><span class="divider"></span>
+					<label>
+						<input type="checkbox" id="pixelPerfect"> Pixel perfect</label>
+					<label>
+						<input type="checkbox" id="fillShapes"> Preencher formas</label>
+				</div>
+				<div class="view-controls"><span class="mirror-label">Simetria ao desenhar</span>
+					<button id="mirrorH" title="Espelhar cada ponto para o lado oposto (horizontal)" aria-label="Espelhamento horizontal">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v18" stroke-dasharray="2 2"/>
+              <path d="M8.5 9.5 5.5 12l3 2.5M5.5 12H10m5.5-2.5 3 2.5-3 2.5m3-2.5H14"/>
+            </svg>
+          </button>
+          <button id="mirrorV" title="Espelhar cada ponto para o lado oposto (vertical)" aria-label="Espelhamento vertical">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 12h18" stroke-dasharray="2 2"/>
+              <path d="M9.5 8.5 12 5.5l2.5 3M12 5.5V10m-2.5 5.5L12 18.5l2.5-3m-2.5 3V14"/>
+            </svg>
+          </button>
+          <button id="mirrorD" title="Espelhar cada ponto nos dois eixos" aria-label="Espelhamento nos dois eixos">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v18M3 12h18" stroke-dasharray="2 2"/>
+              <path d="M8.5 10.5 6.5 12l2 1.5M15.5 10.5l2 1.5-2 1.5M10.5 8.5 12 6.5l1.5 2M10.5 15.5l1.5 2 1.5-2"/>
+            </svg>
+          </button>
+          <button id="mirrorOff" title="Desligar simetria" aria-label="Desligar simetria">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4v16" stroke-dasharray="2 2"/>
+              <path d="m5 5 14 14"/>
+            </svg>
+          </button><span class="divider"></span>
+					<button id="zoomOut" aria-label="Diminuir zoom">−</button><span id="zoomLabel">800%</span>
+					<button id="zoomIn" aria-label="Aumentar zoom">+</button><span class="divider"></span>
+					<div class="grid-control">
+            <button id="gridBtn" title="Alternar grade" aria-label="Alternar grade">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="1.5"/>
+                <path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>
+              </svg>
+            </button>
+            <button id="alignCenterBtn" title="Centralizar conteúdo · Ctrl: todas as camadas · Shift: todos os quadros e camadas" aria-label="Centralizar conteúdo">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="1"/>
+                <path d="M12 7v10M7 12h10"/>
+                <circle cx="12" cy="12" r="2"/>
+              </svg>
+            </button>
+            <button id="resetView" title="Centralizar tela" aria-label="Centralizar tela">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/>
+                <circle cx="12" cy="12" r="2.5"/>
+                <path d="M12 7v2M12 15v2M7 12h2M15 12h2"/>
+              </svg>
+            </button>
+          </div>
+					<div class="settings-control">
+						<button id="settingsBtn" title="Configurações" aria-label="Configurações" aria-expanded="false">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M10 2h4l.6 2.4a8 8 0 0 1 1.7 1l2.3-.9 2 3.5-1.8 1.7a8 8 0 0 1 0 2l1.8 1.7-2 3.5-2.3-.9a8 8 0 0 1-1.7 1L14 22h-4l-.6-2.4a8 8 0 0 1-1.7-1l-2.3.9-2-3.5 1.8-1.7a8 8 0 0 1 0-2L3.4 10l2-3.5 2.3.9a8 8 0 0 1 1.7-1L10 2Z" />
+								<circle cx="12" cy="12" r="3" />
+							</svg>
+						</button>
+						<section class="settings-panel" id="settingsPanel" hidden>
+							<header><strong>CONFIGURAÇÕES</strong>
+								<button type="button" id="settingsClose" aria-label="Fechar configurações">×</button>
+							</header>
+							<nav class="settings-tabs" role="tablist">
+								<button type="button" class="active" data-settings-tab="grid" role="tab" aria-selected="true">Grade</button>
+								<button type="button" data-settings-tab="tile" role="tab" aria-selected="false">Tile mode</button>
+								<button type="button" data-settings-tab="layers" role="tab" aria-selected="false">Camadas</button>
+							</nav>
+							<section class="settings-page" id="settingsGridPage">
+								<label class="settings-grid-toggle">
+									<input id="settingsGridToggle" type="checkbox"> Mostrar grade</label>
+								<div class="grid-menu"><span class="grid-menu-title">GRADE</span>
+									<div class="grid-presets">
+										<button type="button" data-grid-size="1,1">1×1</button>
+										<button type="button" data-grid-size="2,2">2×2</button>
+										<button type="button" data-grid-size="4,4">4×4</button>
+										<button type="button" data-grid-size="8,8">8×8</button>
+										<button type="button" data-grid-size="16,16">16×16</button>
+										<button type="button" data-grid-size="32,32">32×32</button>
+									</div>
+									<div class="grid-custom">
+										<label>Largura
+											<input id="gridWidth" type="number" min="1" max="256" value="1">
+										</label><span>×</span>
+										<label>Altura
+											<input id="gridHeight" type="number" min="1" max="256" value="1">
+										</label>
+									</div>
+									<label class="grid-color-label">Cor da grade
+										<input id="gridColor" type="color" value="#000000">
+									</label>
+								</div>
+							</section>
+							<section class="settings-page" id="settingsTilePage" hidden>
+								<label class="settings-grid-toggle">
+									<input id="tileModeToggle" type="checkbox"> Ativar Tile mode</label>
+								<label class="tile-opacity-label">Opacidade da máscara
+									<output id="tileMaskValue">0.30</output>
+									<input id="tileMaskOpacity" type="range" min="0" max="0.8" step="0.05" value="0.3">
+								</label>
+								<p>Visualize as repetições ao redor do quadro enquanto desenha.</p>
+							</section>
+							<section class="settings-page" id="settingsLayerPage" hidden>
+								<label class="layer-opacity-control">Opacidade da camada ativa
+									<output id="opacityOut">100%</output>
+									<input type="range" min="0" max="100" value="100" id="opacity">
+								</label>
+								<p>A camada selecionada fica em 100%; as demais ficam em 50%.</p>
+							</section>
+						</section>
+					</div>
 
-</defs>
-    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" sketch:type="MSPage">
-        <g id="Icon-Set" sketch:type="MSLayerGroup" transform="translate(-516.000000, -99.000000)" fill="#fff">
-            <path d="M527.786,122.02 L522.414,125.273 C521.925,125.501 521.485,125.029 521.713,124.571 L524.965,119.195 L527.786,122.02 L527.786,122.02 Z M537.239,106.222 L540.776,109.712 L529.536,120.959 C528.22,119.641 526.397,117.817 526.024,117.444 L537.239,106.222 L537.239,106.222 Z M540.776,102.683 C541.164,102.294 541.793,102.294 542.182,102.683 L544.289,104.791 C544.677,105.18 544.677,105.809 544.289,106.197 L542.182,108.306 L538.719,104.74 L540.776,102.683 L540.776,102.683 Z M524.11,117.068 L519.81,125.773 C519.449,126.754 520.233,127.632 521.213,127.177 L529.912,122.874 C530.287,122.801 530.651,122.655 530.941,122.365 L546.396,106.899 C547.172,106.124 547.172,104.864 546.396,104.088 L542.884,100.573 C542.107,99.797 540.85,99.797 540.074,100.573 L524.619,116.038 C524.328,116.329 524.184,116.693 524.11,117.068 L524.11,117.068 Z M546,111 L546,127 C546,128.099 544.914,129.012 543.817,129.012 L519.974,129.012 C518.877,129.012 517.987,128.122 517.987,127.023 L517.987,103.165 C517.987,102.066 518.902,101 520,101 L536,101 L536,99 L520,99 C517.806,99 516,100.969 516,103.165 L516,127.023 C516,129.22 517.779,131 519.974,131 L543.817,131 C546.012,131 548,129.196 548,127 L548,111 L546,111 L546,111 Z" id="new" sketch:type="MSShapeGroup">
-
-</path>
-        </g>
-    </g>
-</svg></button><button class="quiet" title="Abrir imagem" id="openBtn"><svg fill="#fff" width="32px" height="32px" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
-    <path d="M25.723 176.132c.283-8.428-.284-85.83-.284-95.335 0-9.505 8.156-17.14 17.993-17.327 9.837-.188 55.149.172 55.149.172 1.103.008 2.622.656 3.4 1.447L120.47 83.86c1.164 1.183 3.452 2.092 5.107 2.03 0 0 44.654-1.705 54.282-1.705 9.628 0 17.035 8.52 17.035 16.647 0 8.127.489 14.842.489 14.842a1.92 1.92 0 0 0 2.109 1.809s.86-.386 15.122-.1c14.263.288 21.126 13.712 14.263 24.258-6.863 10.546-24.24 36.296-28.111 41.618-3.872 5.322-7.694 8.812-15.074 8.253-7.38-.56-132.897.813-142.36.813-9.465 0-17.893-7.765-17.61-16.193zm18.006-93.708l-.71 75.569c-.01 1.113.454 1.25 1.038.316 0 0 18.173-29.148 21.523-33.172 3.35-4.025 7.78-7.653 14.48-7.653s99.329-.614 99.329-.614 1.173-14.187-.386-15.627c-1.559-1.44-61.818-.43-61.818-.43-1.099.018-2.659-.584-3.468-1.344L94.33 81.244c-.808-.76-2.36-1.366-3.466-1.354l-45.114.505a2.054 2.054 0 0 0-2.02 2.03zm9.33 93.533l130.564.154c1.112.001 2.52-.736 3.154-1.647l27.435-39.435c.631-.907.251-1.65-.855-1.653l-132.038-.268c-1.097-.003-2.494.742-3.101 1.662l-26.066 39.518c-.609.923-.2 1.668.908 1.67z" fill-rule="evenodd"></path>
-</svg></button><button class="quiet" title="Abrir sprite sheet" id="openSheetBtn"><svg version="1.1" id="Uploaded to svgrepo.com" xmlns="http://www.w3.org/2000/svg" width="32px" height="32px" viewBox="0 0 32 32" xml:space="preserve">
-  <style type="text/css">.bentblocks_een { fill: currentColor; }.st0 { fill: currentColor; }</style><g><path class="bentblocks_een" d="M8.184,8l-0.792,4H6v8H4v7.926h24V8H8.184z M26,26H6v-4h12v-4h8V26z M26,16h-8.5
-      c-0.825,0-1.5,0.594-1.5,1.41V20H8v-6h18V16z M9.434,12l0.382-2H26v2H9.434z"></path><rect x="10" y="15.863" class="bentblocks_een" width="4" height="2"></rect></g>
-</svg></button><button class="quiet" id="loadProjectBtn">Abrir projeto</button><input id="fileInput" type="file" accept="image/png,image/jpeg,image/gif,image/bmp" hidden><input id="sheetInput" type="file" accept="image/png,image/jpeg,image/bmp" hidden><input id="projectInput" type="file" accept=".dukonpixl,.json,application/json" hidden><button class="quiet" id="saveProjectBtn">Salvar projeto</button><details class="export-options"><summary>Exportar ▾</summary><div><button id="exportGifBtn">GIF animado</button><button id="exportSheetBtn">Sprite sheet PNG</button></div></details><button class="export" id="exportBtn">PNG <span>↗</span></button></div>
-  </header>
-  <main class="workspace">
-    <aside class="leftbar">
-      <div class="tool-group">
-        <p class="eyebrow">FERRAMENTAS</p>
-        <div class="tool-grid" id="tools">
-          <button class="tool active" data-tool="pencil" title="Lápis (B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.2-1L19.1 8.1a2.1 2.1 0 0 0-3-3L5.2 16 4 20Z"/><path d="m14.8 6.2 3 3"/></svg><span>Lápis</span></button>
-          <button class="tool" data-tool="eraser" title="Borracha (E)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 17-3-3a2 2 0 0 1 0-2.8l7.2-7.3a2 2 0 0 1 2.9 0l6 6a2 2 0 0 1 0 2.9L15 19H9l-2-2Z"/><path d="m8 8 8 8M9 19h11"/></svg><span>Borracha</span></button>
-          <button class="tool" data-tool="fill" title="Balde de tinta (G)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 8-8 8 8-8 8-8-8Z"/><path d="m12 4 8 8M4 12h16M19 18c0 1.1-.9 2-2 2s-2-.9-2-2 2-3.2 2-3.2 2 2.1 2 3.2Z"/></svg><span>Balde</span></button>
-          <button class="tool" data-tool="smartFill" title="Preencher cor em toda a camada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 13h8v7H4zM16 3v5M13.5 5.5h5M17 12v3M15.5 13.5h3"/></svg><span>Cor global</span></button>
-          <button class="tool" data-tool="line" title="Linha (L)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 16v3h3M16 5h3v3"/></svg><span>Linha</span></button>
-          <button class="tool" data-tool="rectangle" title="Retângulo (U)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1"/></svg><span>Retângulo</span></button>
-          <button class="tool" data-tool="circle" title="Círculo (O)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span>Círculo</span></button>
-          <button class="tool" data-tool="picker" title="Conta-gotas (I)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6 4 4M5 19l3.5-.7L20 6.8 17.2 4 5.7 15.5 5 19Z"/><path d="m13 7 4 4"/></svg><span>Conta-gotas</span></button>
-          <button class="tool" data-tool="select" title="Seleção (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5v3M16 4h3v3M19 16v3h-3M5 16v3h3" stroke-dasharray="2 2"/><path d="M9 9h6v6H9z"/></svg><span>Seleção</span></button>
-          <button class="tool" data-tool="move" title="Mover (V)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 9 6h2v5H6V9l-3 3 3 3v-2h5v5H9l3 3 3-3h-2v-5h5v2l3-3-3-3v2h-5V6h2l-3-3Z"/></svg><span>Mover</span></button>
-          <button class="tool" data-tool="magic" title="Varinha mágica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 19 10-10 3 3L8 22H5zM16 3l.7 2.3L19 6l-2.3.7L16 9l-.7-2.3L13 6l2.3-.7L16 3ZM6 3l.5 1.5L8 5l-1.5.5L6 7l-.5-1.5L4 5l1.5-.5L6 3Z"/></svg><span>Varinha</span></button>
+				</div>
+			</div>
+			<div class="canvas-stage" id="stage">
+				<div class="canvas-wrap">
+					<canvas id="tilePreview" width="96" height="96" aria-hidden="true"></canvas>
+					<canvas id="composite" width="32" height="32" aria-hidden="true"></canvas>
+					<canvas id="canvas" width="32" height="32" aria-label="Tela de pixel art"></canvas>
+					<canvas id="shapePreview" width="32" height="32" aria-hidden="true"></canvas>
+					<canvas id="overlay" width="32" height="32" aria-hidden="true"></canvas>
+					<canvas id="selectionMask" width="32" height="32" aria-hidden="true" hidden></canvas>
+					<div id="gridPattern" aria-hidden="true"></div>
+					<canvas id="gridOverlay" width="32" height="32" aria-hidden="true"></canvas>
+					<canvas id="cursorPreview" width="32" height="32" aria-hidden="true"></canvas>
+					<div id="selectionOutline" hidden></div>
+					<svg id="selectionMaskOutline" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 32 32"><path></path></svg>
+				</div>
+				<section class="navigator-panel" id="navigatorPanel" aria-label="Painel de prévia e navegação">
+					<header><span>PRÉVIA</span>
+						<output id="navigatorDimensions">32 × 32</output>
+					</header>
+					<canvas id="navigatorCanvas" width="440" height="280" aria-label="Prévia da arte. Clique ou arraste para navegar"></canvas>
+				</section>				
+			</div>
+			<section class="timeline">
+				<div class="timeline-head">
+					<div><span class="eyebrow">ANIMAÇÃO</span><span class="timeline-title">Linha do tempo</span></div>
+					<div class="timeline-actions">
+						<label class="fps-control">FPS
+							<input id="fps" type="range" min="1" max="60" step="1" value="8">
+							<output id="fpsValue">8</output>
+						</label>
+						<button id="onionBtn" title="Onion skin" aria-label="Onion skin">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M4 7.5 12 3l8 4.5-8 4.5-8-4.5Z" />
+								<path d="m4 12 8 4.5 8-4.5M4 16.5 12 21l8-4.5" />
+							</svg>
+						</button>
+						<button id="onionDirectionBtn" title="Onion skin: quadro anterior · clique para alternar" aria-label="Onion skin: quadro anterior">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M14 5 7 12l7 7M7 12h13" />
+							</svg>
+						</button>
+						<button id="pingPongBtn" title="PingPong desativado" aria-label="PingPong" aria-pressed="false">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M4 7h15l-3-3m3 3-3 3M20 17H5l3 3m-3-3 3-3" />
+							</svg>
+						</button>
+						<button id="playBtn" title="Reproduzir" aria-label="Reproduzir">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="m8 5 12 7-12 7V5Z" />
+							</svg>
+						</button><span class="divider"></span>
+						<button id="frameLeft" title="Mover quadro para a esquerda" aria-label="Mover quadro para a esquerda">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M11 5 4 12l7 7M4 12h15" />
+							</svg>
+						</button>
+						<button id="frameRight" title="Mover quadro para a direita" aria-label="Mover quadro para a direita">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="m13 5 7 7-7 7m7-7H5" />
+							</svg>
+						</button>
+						<button id="duplicateFrame" title="Duplicar quadro" aria-label="Duplicar quadro">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<rect x="8" y="8" width="12" height="12" rx="2" />
+								<path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+							</svg>
+						</button>
+						<button id="deleteFrame" title="Excluir quadro" aria-label="Excluir quadro">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" />
+							</svg>
+						</button>
+						<button id="addFrame" class="add-button" title="Novo quadro" aria-label="Novo quadro">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<rect x="4" y="4" width="16" height="16" rx="2" />
+								<path d="M12 8v8m-4-4h8" />
+							</svg>
+						</button>
+					</div>
+				</div>
+				<div class="frames" id="frames"></div>
+			</section>
+			<footer class="statusbar"><span><i class="status-dot"></i> Pronto</span><span id="coords">x: — &nbsp; y: —</span><span>32 × 32 px</span></footer>
+		</section>
+		<aside class="rightbar">
+<section class="panel">
+  <div class="panel-title">
+    <div>
+      <span class="eyebrow">DOCUMENTO</span>
+      <h2>Propriedades</h2>
+    </div>
+  </div>
+  <div class="dimension-fields">
+    <label>Largura
+      <input id="widthInput" type="number" value="32" min="1" max="512">
+    </label>
+    <span>×</span>
+    <label>Altura
+      <input id="heightInput" type="number" value="32" min="1" max="512">
+    </label>
+  </div>
+  <div class="size-presets" aria-label="Tamanhos rápidos">
+    <button type="button" data-size="16,16">16×16</button>
+    <button type="button" data-size="32,32">32×32</button>
+    <button type="button" data-size="64,64">64×64</button>
+    <button type="button" data-size="128,128">128×128</button>
+  </div>
+  <div class="canvas-anchor">
+    <span>Posição ao redimensionar</span>
+    <div class="anchor-grid" role="group" aria-label="Posição ao redimensionar">
+      <button type="button" class="anchor-option active" data-anchor="top-left" aria-pressed="true" title="Superior esquerdo" aria-label="Superior esquerdo"><i></i></button>
+      <button type="button" class="anchor-option" data-anchor="top-center" aria-pressed="false" title="Superior centralizado" aria-label="Superior centralizado"><i></i></button>
+      <button type="button" class="anchor-option" data-anchor="top-right" aria-pressed="false" title="Superior direito" aria-label="Superior direito"><i></i></button>
+      <button type="button" class="anchor-option" data-anchor="middle-left" aria-pressed="false" title="Centralizado à esquerda" aria-label="Centralizado à esquerda"><i></i></button>
+      <button type="button" class="anchor-option" data-anchor="center" aria-pressed="false" title="Centralizado" aria-label="Centralizado"><i></i></button>
+      <button type="button" class="anchor-option" data-anchor="middle-right" aria-pressed="false" title="Centralizado à direita" aria-label="Centralizado à direita"><i></i></button>
+      <button type="button" class="anchor-option" data-anchor="bottom-left" aria-pressed="false" title="Inferior esquerdo" aria-label="Inferior esquerdo"><i></i></button>
+      <button type="button" class="anchor-option" data-anchor="bottom-center" aria-pressed="false" title="Inferior centralizado" aria-label="Inferior centralizado"><i></i></button>
+      <button type="button" class="anchor-option" data-anchor="bottom-right" aria-pressed="false" title="Inferior direito" aria-label="Inferior direito"><i></i></button>
+    </div>
+  </div>
+  <button type="button" class="secondary-button" id="resizeBtn" disabled>Redimensionar tela <span>↗</span></button>
+</section>
+			<section class="panel layers-panel">
+				<div class="panel-title">
+					<div> <span class="eyebrow">ORGANIZAÇÃO</span>
+						<h2>Camadas 
+              <span class="count" id="layerCount">2</span>
+            </h2> </div>
+					
+				</div>
+        <div class="icon-actions">
+          <button id="mergeLayerDown" title="Mesclar com camada abaixo" aria-label="Mesclar com camada abaixo">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4v12m0 0-4-4m4 4 4-4M5 20h14" />
+            </svg>
+          </button>
+          <button id="layerUp" title="Mover camada para cima" aria-label="Mover camada para cima">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 19V5m0 0-5 5m5-5 5 5" />
+            </svg>
+          </button>
+          <button id="layerDown" title="Mover camada para baixo" aria-label="Mover camada para baixo">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14m0 0-5-5m5 5 5-5" />
+            </svg>
+          </button>
+          <button id="addLayer" title="Nova camada" aria-label="Nova camada">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="2" />
+              <path d="M12 8v8m-4-4h8" />
+            </svg>
+          </button>
+          <button id="duplicateLayer" title="Duplicar camada" aria-label="Duplicar camada">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="8" y="8" width="12" height="12" rx="2" />
+              <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+            </svg>
+          </button>
+						<button id="cloneLayerToFrames" title="Adicionar uma cópia da camada ativa aos outros quadros" aria-label="Adicionar uma cópia da camada ativa aos outros quadros">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="11" height="11" rx="1.5" />
+              <path d="M10 18h10m0 0-3-3m3 3-3 3" />
+              <path d="M17 4h3v3" />
+            </svg>
+          </button>
+        </div>
+				<div class="layer-list" id="layers"> </div>
+			</section>
+			<section class="panel quick-panel">
+				<div class="panel-title">
+					<div><span class="eyebrow">AJUSTES</span>
+						<h2>Transformar arte</h2></div>
+				</div>
+				<div class="transform-grid">
+          <button data-transform="flipH">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4v16" stroke-dasharray="2 2"/>
+              <path d="m8 8-4 4 4 4"/>
+              <path d="m16 8 4 4-4 4"/>
+            </svg><span>Virar H</span>
+          </button>
+          <button data-transform="flipV">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 12h16" stroke-dasharray="2 2"/>
+              <path d="m8 8 4-4 4 4"/>
+              <path d="m8 16 4 4 4-4"/>
+            </svg><span>Virar V</span>
+          </button>
+          <button data-transform="rotateL">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 11a7 7 0 1 1 2 5.2"/>
+              <path d="M5 5v6h6"/>
+            </svg><span>Girar −90°</span>
+          </button>
+          <button data-transform="rotateR">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19 11a7 7 0 1 0-2 5.2"/>
+              <path d="M19 5v6h-6"/>
+            </svg><span>Girar +90°</span>
+          </button>
+        </div>
+			</section>
+			<div class="tip-card"><span>✦</span>
+				<p><b>Dica rápida</b>
+					<br>Use o scroll para aproximar a tela e desenhar com precisão.</p>
+			</div>
+		</aside>
+	</main>
+	<dialog id="sheetDialog" class="sheet-dialog">
+		<form method="dialog">
+			<h2>Recortar sprite sheet</h2>
+			<p id="sheetSizeInfo"></p>
+			<div class="sheet-fields">
+				<label>Largura do frame
+					<input id="sheetFrameW" type="number" min="1" value="32">
+				</label><span>×</span>
+				<label>Altura do frame
+					<input id="sheetFrameH" type="number" min="1" value="32">
+				</label>
+			</div>
+			<div class="sheet-fields sheet-spacing">
+				<label>Espaçamento X
+					<input id="sheetSpacingX" type="number" min="0" value="0">
+				</label>
+				<label>Espaçamento Y
+					<input id="sheetSpacingY" type="number" min="0" value="0">
+				</label>
+			</div>
+			<div class="sheet-preview-wrap">
+				<canvas id="sheetPreview" aria-label="Prévia dos recortes"></canvas>
+			</div>
+			<div class="sheet-destination"><span class="sheet-destination-title">Destino dos frames</span>
+				<div class="sheet-destination-modes">
+					<label>
+						<input type="radio" name="sheetDestination" value="replace"> Substituir os frames atuais</label>
+					<label>
+						<input type="radio" name="sheetDestination" value="insert" checked> Adicionar frames ao projeto</label>
+				</div>
+				<label class="sheet-start-frame">Inserir a partir do frame
+					<input id="sheetStartFrame" type="number" min="1" value="1">
+				</label>
+				<p id="sheetDestinationInfo"></p>
+				<fieldset id="sheetSizeOptions" hidden>
+					<legend>Frames maiores que o canvas</legend>
+					<label>
+						<input type="radio" name="sheetSizeMode" value="expand" checked> Expandir o canvas para caber os frames</label>
+					<label>
+						<input type="radio" name="sheetSizeMode" value="clip"> Manter o canvas atual e cortar o que passar dele</label>
+				</fieldset>
+			</div>
+			<label class="sheet-empty-option">
+				<input id="skipEmptyFrames" type="checkbox" checked> Ignorar quadros totalmente transparentes</label>
+			<p id="sheetCountInfo" class="sheet-count"></p>
+			<div class="sheet-dialog-actions">
+				<button value="cancel" class="quiet">Cancelar</button>
+				<button id="sheetImportBtn" value="import" class="export">Importar quadros</button>
+			</div>
+		</form>
+	</dialog>
+	<dialog id="imageImportDialog" class="sheet-dialog image-import-dialog">
+		<form method="dialog">
+			<h2>Abrir imagem</h2>
+			<p id="imageImportInfo"></p>
+			<fieldset>
+				<legend>Destino da imagem</legend>
+				<label>
+					<input type="radio" name="imageImportMode" value="replace"> Começar um novo projeto (substituir)</label>
+				<label>
+					<input type="radio" name="imageImportMode" value="add" checked> Adicionar ao projeto atual</label>
+			</fieldset>
+			<fieldset id="imageFrameOptions">
+				<legend>Adicionar em</legend>
+				<label>
+					<input type="radio" name="imageFrameMode" value="current" checked> Frame atual</label>
+				<label>
+					<input type="radio" name="imageFrameMode" value="new"> Novo frame</label>
+			</fieldset>
+			<fieldset id="imageSizeOptions" hidden>
+				<legend>Imagem maior que o canvas</legend>
+				<label>
+					<input type="radio" name="imageSizeMode" value="expand" checked> Expandir o canvas para caber a imagem</label>
+				<label>
+					<input type="radio" name="imageSizeMode" value="clip"> Manter o canvas atual e cortar o que passar dele</label>
+			</fieldset>
+			<div class="sheet-dialog-actions">
+				<button type="button" id="cancelImageImport" class="quiet">Cancelar</button>
+				<button type="button" id="confirmImageImport" class="export">Importar imagem</button>
+			</div>
+		</form>
+	</dialog>
+	<dialog id="localProjectsDialog" class="sheet-dialog local-projects-dialog">
+		<form>
+			<header class="shortcuts-header">
+				<div><span class="eyebrow">NESTE NAVEGADOR</span>
+					<h2>Projetos locais</h2></div>
+				<button type="button" id="closeLocalProjects" class="shortcuts-close" aria-label="Fechar">×</button>
+			</header>
+			<label class="local-project-name">Nome do projeto
+				<input id="localProjectName" type="text" maxlength="80" placeholder="Ex.: Meu sprite">
+			</label>
+			<div id="localProjectsList" class="local-projects-list" role="listbox" aria-label="Projetos salvos"></div>
+			<p id="localProjectsStatus" class="local-projects-status"></p>
+			<div class="local-project-footer">
+        <div class="local-file-actions">
+          <span class="eyebrow">ARQUIVO NO COMPUTADOR</span>
+          <div>
+            <button type="button" id="loadProjectBtn" class="quiet" title="Abrir arquivo salvo no computador" aria-label="Abrir arquivo">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 15V3m0 0-4 4m4-4 4 4"/>
+              <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+            </svg>
+          </button>
+            <button type="button" id="saveProjectBtn" class="quiet" title="Salvar arquivo no computador" aria-label="Salvar arquivo">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12m0 0-4-4m4 4 4-4"/>
+              <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+            </svg>
+          </button>
+          </div>
+        </div>
+        <div class="local-project-actions">
+          <button type="button" id="saveLocalProject" class="export" title="Salvar projeto no navegador">Salvar atual</button>
+          <button type="button" id="openLocalProject" class="quiet" title="Abrir projeto salvo no navegador">Abrir</button>
+          <button type="button" id="renameLocalProject" class="quiet" title="Renomear projeto">Renomear</button>
+          <button type="button" id="deleteLocalProject" class="quiet" title="Excluir projeto">Excluir</button>
         </div>
       </div>
-      <div class="brush-section"><p class="eyebrow">PINCEL</p><label for="brushSize">Tamanho <output id="brushOut">1 px</output></label><input type="range" id="brushSize" min="1" max="8" value="1"></div>
-      <div class="color-section"><p class="eyebrow">CORES</p>
-        <div class="swatches"><button id="swapColors" title="Trocar cores (X)" aria-label="Trocar cores">⇄</button><div class="swatch-row"><label class="color-main" title="Cor principal" style="--swatch-color: #000000;"><input type="color" id="primaryColor" value="#000000"></label><div class="color-adjustments"><button type="button" data-color-adjust="primaryColor" data-brightness="0.1" title="Clarear cor principal" aria-label="Clarear cor principal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2m-3-7-1.4 1.4M6.4 17.6 5 19m14 0-1.4-1.4M6.4 6.4 5 5m5 7h4m-2-2v4"></path></svg></button><button type="button" data-color-adjust="primaryColor" data-brightness="-0.1" title="Escurecer cor principal" aria-label="Escurecer cor principal"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <path d="M0 8a8 8 0 0 1 4.71-7.29l.94.94A6.5 6.5 0 0 0 14.35 10.35l.94.94A8 8 0 0 1 0 8Z"></path>
-  <path d="M11.5 7 9 4.5 11.5 2 14 4.5 11.5 7Z"></path>
-</svg></button></div></div><div class="swatch-row"><label class="color-secondary" title="Cor secundária" style="--swatch-color: #0045ab;"><input type="color" id="secondaryColor" value="#0045ab"></label><div class="color-adjustments"><button type="button" data-color-adjust="secondaryColor" data-brightness="0.1" title="Clarear cor secundária" aria-label="Clarear cor secundária"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2m-3-7-1.4 1.4M6.4 17.6 5 19m14 0-1.4-1.4M6.4 6.4 5 5m5 7h4m-2-2v4"></path></svg></button><button type="button" data-color-adjust="secondaryColor" data-brightness="-0.1" title="Escurecer cor secundária" aria-label="Escurecer cor secundária"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <path d="M0 8a8 8 0 0 1 4.71-7.29l.94.94A6.5 6.5 0 0 0 14.35 10.35l.94.94A8 8 0 0 1 0 8Z"></path>
-  <path d="M11.5 7 9 4.5 11.5 2 14 4.5 11.5 7Z"></path>
-</svg></button></div></div></div></div>
-<div class="color-hex-editor" id="colorHexEditor" hidden><header><strong id="colorHexTitle">Cor principal</strong><button type="button" id="colorHexClose" aria-label="Fechar">×</button></header><div class="color-picker-layout"><div class="color-picker-swatches"><button type="button" id="colorPickerPrevious" title="Cor anterior"></button><button type="button" id="colorPickerCurrent" title="Cor atual"></button></div><div class="color-picker-sv" id="colorPickerSv" aria-label="Saturação e brilho"><span></span></div><div class="color-picker-hue" id="colorPickerHue" role="slider" tabindex="0" aria-label="Matiz" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"><span></span></div></div><label for="colorHexValue">HEX<input type="text" id="colorHexValue" value="#000000" maxlength="7" spellcheck="false" autocomplete="off"></label><div class="color-hex-actions"><button type="button" id="colorHexCancel">Cancelar</button><button type="button" id="colorHexApply">Aplicar</button></div></div><div class="palette-tools">
-  <button id="addPaletteColor" title="Adicionar cor atual">＋ Cor</button>
-  <button id="importPaletteBtn">Importar</button>
-  <button id="exportPaletteBtn">Exportar</button>
-  <button id="clearPaletteBtn" title="Limpar paleta">Limpar</button>
-  <input id="paletteInput" type="file" accept=".gpl,.pal,.hex,.txt" hidden="">
-</div><div class="palette" id="palette"></div></div>
-      <div class="left-footer">
-  <span class="kbd">P</span> Lápis
-  <span class="kbd">E</span> Borracha
-  <button type="button" id="shortcutsBtn" class="shortcuts-trigger" title="Ver atalhos de teclado" aria-label="Ver atalhos de teclado">?</button>
-</div>
-    </aside>
-
-    <section class="center">
-      <div class="canvas-toolbar">
-        <div class="tool-context"><span class="context-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.2-1L19.1 8.1a2.1 2.1 0 0 0-3-3L5.2 16 4 20Z"/><path d="m14.8 6.2 3 3"/></svg></span><span id="toolName">Lápis</span><span class="divider"></span><label><input type="checkbox" id="pixelPerfect"> Pixel perfect</label><label><input type="checkbox" id="fillShapes"> Preencher formas</label></div>
-        <div class="view-controls"><span class="mirror-label">Simetria ao desenhar</span><button id="mirrorH" title="Espelhar cada ponto para o lado oposto (horizontal)" aria-label="Espelhamento horizontal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M9 7 6 10l3 3M6 10h6m3-3 3 3-3 3m3-3h-6"/></svg></button><button id="mirrorV" title="Espelhar cada ponto para o lado oposto (vertical)" aria-label="Espelhamento vertical"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M9 8l3-3 3 3M12 5v7M9 16l3 3 3-3M12 19v-7"/></svg></button><button id="mirrorD" title="Espelhar cada ponto nos dois eixos" aria-label="Espelhamento nos dois eixos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M8 8 5 5m0 4V5h4m7 0 3 3m-4 0h4V5M5 19l3-3m-3 0v3h4m10 0-3-3m3 0v3h-4"/></svg></button><button id="mirrorOff" title="Desligar simetria" aria-label="Desligar simetria"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg></button><span class="divider"></span><button id="zoomOut" aria-label="Diminuir zoom">−</button><span id="zoomLabel">800%</span><button id="zoomIn" aria-label="Aumentar zoom">+</button><span class="divider"></span><div class="grid-control"><button id="gridBtn" title="Alternar grade" aria-label="Alternar grade">▦</button></div><button id="resetView" title="Centralizar tela">⌗</button><div class="settings-control"><button id="settingsBtn" title="Configurações" aria-label="Configurações" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.6 2.4a8 8 0 0 1 1.7 1l2.3-.9 2 3.5-1.8 1.7a8 8 0 0 1 0 2l1.8 1.7-2 3.5-2.3-.9a8 8 0 0 1-1.7 1L14 22h-4l-.6-2.4a8 8 0 0 1-1.7-1l-2.3.9-2-3.5 1.8-1.7a8 8 0 0 1 0-2L3.4 10l2-3.5 2.3.9a8 8 0 0 1 1.7-1L10 2Z"/><circle cx="12" cy="12" r="3"/></svg></button><section class="settings-panel" id="settingsPanel" hidden><header><strong>CONFIGURAÇÕES</strong><button type="button" id="settingsClose" aria-label="Fechar configurações">×</button></header><nav class="settings-tabs" role="tablist"><button type="button" class="active" data-settings-tab="grid" role="tab" aria-selected="true">Grade</button><button type="button" data-settings-tab="tile" role="tab" aria-selected="false">Tile mode</button><button type="button" data-settings-tab="layers" role="tab" aria-selected="false">Camadas</button></nav><section class="settings-page" id="settingsGridPage"><label class="settings-grid-toggle"><input id="settingsGridToggle" type="checkbox"> Mostrar grade</label><div class="grid-menu"><span class="grid-menu-title">GRADE</span><div class="grid-presets"><button type="button" data-grid-size="1,1">1×1</button><button type="button" data-grid-size="2,2">2×2</button><button type="button" data-grid-size="4,4">4×4</button><button type="button" data-grid-size="8,8">8×8</button><button type="button" data-grid-size="16,16">16×16</button><button type="button" data-grid-size="32,32">32×32</button></div><div class="grid-custom"><label>Largura<input id="gridWidth" type="number" min="1" max="256" value="1"></label><span>×</span><label>Altura<input id="gridHeight" type="number" min="1" max="256" value="1"></label></div><label class="grid-color-label">Cor da grade<input id="gridColor" type="color" value="#000000"></label></div></section><section class="settings-page" id="settingsTilePage" hidden><label class="settings-grid-toggle"><input id="tileModeToggle" type="checkbox"> Ativar Tile mode</label><label class="tile-opacity-label">Opacidade da máscara <output id="tileMaskValue">0.30</output><input id="tileMaskOpacity" type="range" min="0" max="0.8" step="0.05" value="0.3"></label><p>Visualize as repetições ao redor do quadro enquanto desenha.</p></section><section class="settings-page" id="settingsLayerPage" hidden><label class="layer-opacity-control">Opacidade da camada ativa <output id="opacityOut">100%</output><input type="range" min="0" max="100" value="100" id="opacity"></label><p>A camada selecionada fica em 100%; as demais ficam em 50%.</p></section></section></div></div></div>
-      <div class="canvas-stage" id="stage"><div class="canvas-wrap"><canvas id="tilePreview" width="96" height="96" aria-hidden="true"></canvas><canvas id="composite" width="32" height="32" aria-hidden="true"></canvas><canvas id="canvas" width="32" height="32" aria-label="Tela de pixel art"></canvas><canvas id="shapePreview" width="32" height="32" aria-hidden="true"></canvas><canvas id="overlay" width="32" height="32" aria-hidden="true"></canvas><div id="gridPattern" aria-hidden="true"></div><canvas id="gridOverlay" width="32" height="32" aria-hidden="true"></canvas><canvas id="cursorPreview" width="32" height="32" aria-hidden="true"></canvas><div id="selectionOutline" hidden></div></div><section class="navigator-panel" id="navigatorPanel" aria-label="Painel de prévia e navegação"><header><span>PRÉVIA</span><output id="navigatorDimensions">32 × 32</output></header><canvas id="navigatorCanvas" width="440" height="280" aria-label="Prévia da arte. Clique ou arraste para navegar"></canvas></section><div class="canvas-hint">Arraste para desenhar <span>·</span> Scroll para zoom <span>·</span> Espaço + arraste para mover</div></div>
-      <section class="timeline"><div class="timeline-head"><div><span class="eyebrow">ANIMAÇÃO</span><span class="timeline-title">Linha do tempo</span></div><div class="timeline-actions"><label class="fps-control">FPS <input id="fps" type="range" min="1" max="60" step="1" value="8"><output id="fpsValue">8</output></label><button id="onionBtn" title="Onion skin" aria-label="Onion skin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5-8 4.5-8-4.5Z"/><path d="m4 12 8 4.5 8-4.5M4 16.5 12 21l8-4.5"/></svg></button><button id="onionDirectionBtn" title="Onion skin: quadro anterior · clique para alternar" aria-label="Onion skin: quadro anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5 7 12l7 7M7 12h13"/></svg></button><button id="pingPongBtn" title="PingPong desativado" aria-label="PingPong" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15l-3-3m3 3-3 3M20 17H5l3 3m-3-3 3-3"/></svg></button><button id="playBtn" title="Reproduzir" aria-label="Reproduzir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7V5Z"/></svg></button><span class="divider"></span><button id="frameLeft" title="Mover quadro para a esquerda" aria-label="Mover quadro para a esquerda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 4 12l7 7M4 12h15"/></svg></button><button id="frameRight" title="Mover quadro para a direita" aria-label="Mover quadro para a direita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 5 7 7-7 7m7-7H5"/></svg></button><button id="duplicateFrame" title="Duplicar quadro" aria-label="Duplicar quadro"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button><button id="deleteFrame" title="Excluir quadro" aria-label="Excluir quadro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button><button id="addFrame" class="add-button" title="Novo quadro" aria-label="Novo quadro"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v8m-4-4h8"/></svg></button></div></div><div class="frames" id="frames"></div></section>
-      <footer class="statusbar"><span><i class="status-dot"></i> Pronto</span><span id="coords">x: — &nbsp; y: —</span><span>32 × 32 px</span></footer>
-    </section>
-
-    <aside class="rightbar">
-      <section class="panel"><div class="panel-title"><div><span class="eyebrow">DOCUMENTO</span><h2>Propriedades</h2></div><button class="dots">···</button></div><div class="dimension-fields"><label>Largura<input id="widthInput" type="number" value="32" min="1" max="512"></label><span>×</span><label>Altura<input id="heightInput" type="number" value="32" min="1" max="512"></label></div><div class="canvas-anchor"><span>Posição da arte no novo canvas</span><div class="anchor-grid"><button type="button" class="anchor-option active" data-anchor="top-left" title="Superior esquerdo" aria-label="Superior esquerdo"><i></i></button><button type="button" class="anchor-option" data-anchor="top-center" title="Superior centralizado" aria-label="Superior centralizado"><i></i></button><button type="button" class="anchor-option" data-anchor="top-right" title="Superior direito" aria-label="Superior direito"><i></i></button><button type="button" class="anchor-option" data-anchor="middle-left" title="Centralizado à esquerda" aria-label="Centralizado à esquerda"><i></i></button><button type="button" class="anchor-option" data-anchor="center" title="Centralizado" aria-label="Centralizado"><i></i></button><button type="button" class="anchor-option" data-anchor="middle-right" title="Centralizado à direita" aria-label="Centralizado à direita"><i></i></button><button type="button" class="anchor-option" data-anchor="bottom-left" title="Inferior esquerdo" aria-label="Inferior esquerdo"><i></i></button><button type="button" class="anchor-option" data-anchor="bottom-center" title="Inferior centralizado" aria-label="Inferior centralizado"><i></i></button><button type="button" class="anchor-option" data-anchor="bottom-right" title="Inferior direito" aria-label="Inferior direito"><i></i></button></div></div><button class="secondary-button" id="resizeBtn">Redimensionar tela <span>↗</span></button></section>
-      
-      
-      <section class="panel layers-panel">
-        <div class="panel-title">
-          <div>
-            <span class="eyebrow">ORGANIZAÇÃO</span>
-            <h2>Camadas 
-              <span class="count" id="layerCount">2</span>
-            </h2>
-          </div>
-          <div class="icon-actions">
-            <button id="mergeLayerDown" title="Mesclar com camada abaixo" aria-label="Mesclar com camada abaixo">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 4v12m0 0-4-4m4 4 4-4M5 20h14"></path>
-              </svg>
-            </button>
-            <button id="layerUp" title="Mover camada para cima">↑</button>
-            <button id="layerDown" title="Mover camada para baixo">↓</button>
-            <button id="addLayer" title="Nova camada" aria-label="Nova camada">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="4" y="4" width="16" height="16" rx="2"/>
-                <path d="M12 8v8m-4-4h8"/>
-              </svg>
-            </button>
-            <button id="duplicateLayer" title="Duplicar camada" aria-label="Duplicar camada">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="8" y="8" width="12" height="12" rx="2"/>
-                <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
-              </svg>
-            </button>
-          </div>
-        </div>
-        <div class="layer-list" id="layers">
-              </div>
-            </section>
-      
-      
-      <section class="panel quick-panel"><div class="panel-title"><div><span class="eyebrow">AJUSTES</span><h2>Transformar arte</h2></div></div><div class="transform-grid"><button data-transform="flipH"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M9 7 6 10l3 3M6 10h6m3-3 3 3-3 3m3-3h-6"/></svg><span>Virar H</span></button><button data-transform="flipV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M9 8l3-3 3 3M12 5v7M9 16l3 3 3-3M12 19v-7"/></svg><span>Virar V</span></button><button data-transform="rotateL"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6"/></svg><span>Girar −90°</span></button><button data-transform="rotateR"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1.5 7M20 4v6h-6"/></svg><span>Girar +90°</span></button></div></section>
-      <div class="tip-card"><span>✦</span><p><b>Dica rápida</b><br>Use o scroll para aproximar a tela e desenhar com precisão.</p></div>
-    </aside>
-  </main>
-  <dialog id="sheetDialog" class="sheet-dialog"><form method="dialog"><h2>Recortar sprite sheet</h2><p id="sheetSizeInfo"></p><div class="sheet-fields"><label>Largura do frame<input id="sheetFrameW" type="number" min="1" value="32"></label><span>×</span><label>Altura do frame<input id="sheetFrameH" type="number" min="1" value="32"></label></div><div class="sheet-fields sheet-spacing"><label>Espaçamento X<input id="sheetSpacingX" type="number" min="0" value="0"></label><label>Espaçamento Y<input id="sheetSpacingY" type="number" min="0" value="0"></label></div><div class="sheet-preview-wrap"><canvas id="sheetPreview" aria-label="Prévia dos recortes"></canvas></div><div class="sheet-destination"><span class="sheet-destination-title">Destino dos frames</span><div class="sheet-destination-modes"><label><input type="radio" name="sheetDestination" value="replace"> Substituir os frames atuais</label><label><input type="radio" name="sheetDestination" value="insert" checked> Adicionar frames ao projeto</label></div><label class="sheet-start-frame">Inserir a partir do frame<input id="sheetStartFrame" type="number" min="1" value="1"></label><p id="sheetDestinationInfo"></p><fieldset id="sheetSizeOptions" hidden><legend>Frames maiores que o canvas</legend><label><input type="radio" name="sheetSizeMode" value="expand" checked> Expandir o canvas para caber os frames</label><label><input type="radio" name="sheetSizeMode" value="clip"> Manter o canvas atual e cortar o que passar dele</label></fieldset></div><label class="sheet-empty-option"><input id="skipEmptyFrames" type="checkbox" checked> Ignorar quadros totalmente transparentes</label><p id="sheetCountInfo" class="sheet-count"></p><div class="sheet-dialog-actions"><button value="cancel" class="quiet">Cancelar</button><button id="sheetImportBtn" value="import" class="export">Importar quadros</button></div></form></dialog>
-  <dialog id="imageImportDialog" class="sheet-dialog image-import-dialog"><form method="dialog"><h2>Abrir imagem</h2><p id="imageImportInfo"></p><fieldset><legend>Destino da imagem</legend><label><input type="radio" name="imageImportMode" value="replace"> Começar um novo projeto (substituir)</label><label><input type="radio" name="imageImportMode" value="add" checked> Adicionar ao projeto atual</label></fieldset><fieldset id="imageFrameOptions"><legend>Adicionar em</legend><label><input type="radio" name="imageFrameMode" value="current" checked> Frame atual</label><label><input type="radio" name="imageFrameMode" value="new"> Novo frame</label></fieldset><fieldset id="imageSizeOptions" hidden><legend>Imagem maior que o canvas</legend><label><input type="radio" name="imageSizeMode" value="expand" checked> Expandir o canvas para caber a imagem</label><label><input type="radio" name="imageSizeMode" value="clip"> Manter o canvas atual e cortar o que passar dele</label></fieldset><div class="sheet-dialog-actions"><button type="button" id="cancelImageImport" class="quiet">Cancelar</button><button type="button" id="confirmImageImport" class="export">Importar imagem</button></div></form></dialog>
-  <dialog id="shortcutsDialog" class="sheet-dialog shortcuts-dialog"><form method="dialog"><header class="shortcuts-header"><div><span class="eyebrow">REFERÊNCIA RÁPIDA</span><h2>Atalhos de teclado</h2></div><button type="button" id="closeShortcutsBtn" class="shortcuts-close" aria-label="Fechar">×</button></header><div id="shortcutsList" class="shortcuts-grid"></div></form></dialog>
-  <script src="app.js"></script>
+		</form>
+	</dialog>
+	<dialog id="shortcutsDialog" class="sheet-dialog shortcuts-dialog">
+		<form method="dialog">
+			<header class="shortcuts-header">
+				<div><span class="eyebrow">REFERÊNCIA RÁPIDA</span>
+					<h2>Atalhos de teclado</h2></div>
+				<button type="button" id="closeShortcutsBtn" class="shortcuts-close" aria-label="Fechar">×</button>
+			</header>
+			<div id="shortcutsList" class="shortcuts-grid"></div>
+		</form>
+	</dialog>
+	<script src="app.js"></script>
 </body>
+
 </html>

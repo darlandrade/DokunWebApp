@@ -1,0 +1,100 @@
+# Ver.: 0.3.3
+
+## ======================
+
+### Para fazer
+
+* Adicionar uma máscara na ferramenta Seleção
+
+### Bugs
+
+* 
+
+
+
+### Feito
+
+* 0.1.1 - Colocar as 10 primeiras cores da paleta para serem selecionadas com os números 0 à 9 e arrumar um jeito de permitir reordenar as cores arrastando elas.
+* 0.1.2 - Alterar as cores para trocarem entre si, estão empurrando as outras.
+* 0.1.3 - Fazer Ctrl+Z trazer frames e camadas de volta
+* 0.1.4 - Adicionar um botão para limpar a paleta entre +cor e importar
+* 0.1.5 - Fazer mesclagem de camadas 
+* 0.1.6 - Corrigir opacidade, a layer selecionada fica com 100% e as outras com 50%
+* 0.1.7 - Criado um novo seletor de cores
+* 0.1.8 - Ao abrir imagem / spritesheet, e escolher Novo, ele abre com duas camadas, é pra abrir com só 1.
+* 0.1.9 - Fazer o zoom focar no ponto do mouse
+* 0.1.10 - Sempre que eu clico em um camada, os atalhos param de funcionar, preciso clicar em outro lugar para eles voltarem a selecionar uma ferramenta
+* 0.1.11 - Criado botão para visualizar os atalhos da aplicação
+* 0.1.12 - Ao clicar em Mover e clicar na imagem, ela some, só reaparece ao mover ela.
+* 0.1.13 - Segurar Shift faz formas perfeitas e linhas retas/diagonais
+* 0.1.14 - Agora Abrir projeto e Salvar projeto estão na mesma janela de salvar projeto que salva direto no navegador. É possível baixar um arquivo local caso queira e também carregar o mesmo.
+* 0.1.15 - Adicionado botões com tamanhos fixos (pré-definidos) para alteração mais ágil de tamanho de layout.
+* 0.1.16 - Correção de informação de atalhos.
+* 0.1.17 - Os botões de onion skin agora chamam toggleOnionSkin() e setOnionDirection(), evitando lógica duplicada.
+* 0.1.18 - O clique na camada agora chama apenas selectLayer(i), que já faz as atualizações necessárias.
+* 0.1.19 - Removi as variáveis de foco obsoletas calculadas fora do evento; o tratamento do teclado consulta o foco atual durante cada tecla.
+* 0.1.20 - Durante animação, toda layer visível renderiza com opacidade 100%, incluindo o primeiro frame. Quando animação para, as layers voltam ao padrão 50% para layers não ativas.
+* 0.1.21 - Carregar projetos, imagens, spritesheet agora mostra uma mensagem para salvar alterações antes de abrir para evitar perder trabalhos.
+* 0.1.22 - Dialogs close on Escape and backdrop clicks. Closing or interrupting an interaction clears drag, pan, space, and erase state; pointer cancellation and capture loss also reset it.
+* 0.2.0 - Adicionado um botão para centralizar a imagem com opção para todas camadas e todos os quadro e camadas.
+* 0.3.0 - Adicionado um botão para clonar layers para os outros frames.
+* 0.3.1 - Corrigido erro que fazia as layers substituírem outras layers nos frames.
+* 0.3.2 - Corrigido a seleção da varinha mágica
+* 0.3.3 - Adicionado uma máscara para melhor visualização da área selecionada
+
+## ======================
+
+### Para pensar
+
+
+
+adjustColorBrightness - Talvez melhorar convertendo para HSL ajustando lumnosidade (l), ou manter um clean float/rounded step, evita mudanças mínimas de saturação em cores próximas de neutra.
+
+
+
+Clear / Fill / Crop Canvas Actions
+
+Clear (Limpar camada): Clears only activeLayer on activeFrame (pushing pushUndo() first so Ctrl+Z works), rather than wiping all layers or the whole frame.
+
+
+
+Fill (Preencher camada): Fills the active layer (respecting any active selection) with #primaryColor—handy for making solid backgrounds quickly.
+
+
+
+Crop (Cortar transparência / Trim): Finds the bounding box of non-transparent pixels across frames/layers and resizes the canvas to fit just the artwork, which saves a lot of manual math when sprites end up off-center.
+
+Per-Frame Duration / Delay
+
+
+
+Right now, playback and GIF export both read from a single global #fps slider (1–60 FPS), and gifBytes() converts currentFps() into a single delay value for every frame (Math.max(1, Math.round(100 / fps))).
+
+
+
+Why per-frame duration matters in sprite animation:
+
+
+
+Pauses and impacts: A walk cycle or attack animation often looks much better if an idle/anticipation frame holds for 200–400 ms while fast motion frames last 60–100 ms.
+
+
+
+GIF export fidelity: The GIF format natively supports a per-frame graphic control delay (delay in hundredths of a second), so storing a duration or delay multiplier per frame lets both the timeline player and .gif export honor holds without needing extra blank duplicate frames.
+
+
+
+A simple way to start is giving each frame an optional durationMs (or frame multiplier like 1×, 2×, 3× of the base FPS interval), defaulting to normal speed when unset so existing .dukonpixl files stay compatible.
+
+
+
+Project format compatibility (version: 2): Whenever you add new fields to .dukonpixl or localStorage projects (like per-frame duration or shared layer settings), keep sensible defaults when loading older saves so existing files never break.
+
+
+
+Unsaved changes guard: Before opening another local/file project or importing a sprite sheet/image in replace mode, a quick check or undo safety net prevents accidental work loss.
+
+
+
+Pointer \& modal edge cases: Make sure any modal or popover you add closes cleanly on Escape and backdrop click, and doesn't leave spaceDown, panning, or strokeErase stuck if focus shifts mid-drag.
+
