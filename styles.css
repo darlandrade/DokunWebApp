@@ -351,3 +351,68 @@
   margin: 0;
 }
 .quick-panel {position:relative;}
+.shape-fill-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--panel);
+}
+
+.shape-fill-toggle[hidden] {
+  display: none;
+}
+
+.shape-fill-toggle button {
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+}
+
+.shape-fill-toggle button:hover {
+  color: var(--text);
+  background: var(--panel2);
+}
+
+.shape-fill-toggle button.active {
+  color: var(--green);
+  border-color: #46523d;
+  background: #242a22;
+}
+
+.shape-fill-toggle button svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.reload-warning {
+  position: fixed;
+  left: 50%;
+  bottom: 38px;
+  transform: translateX(-50%);
+  z-index: 9000;
+  padding: 9px 14px;
+  border: 1px solid #6a5828;
+  border-radius: 7px;
+  background: #282317;
+  color: #f3d57b;
+  font-size: 11px;
+  box-shadow: 0 10px 28px #0009;
+}
+
+.reload-warning[hidden] {
+  display: none;
+}

@@ -5,7 +5,7 @@
 ### Para fazer
 
 * Criar um "Guid-only" esqueleto para auxiliar em animações
-* Trocar a checkbox Preencher Formas por botões que alternam entre Preenchido e Não preenchido, e mostra Retângulo ou Círculo a depender de quem estiver selecionado.
+
 
 
 ### Bugs
@@ -48,6 +48,9 @@
 * 0.4.1 - Adicionado opção para alterar cores em todas as layers.
 * 0.5.2 - Adicionado um botão para mostrar/esconder todas as layers respeitando estado da layer ativa.
 * 0.5.3 - Agora o controle de camadas das configurções controla a opacidade das layers Inativas.
+* 0.5.4 - Ao abrir SpriteSheet, frames podem ser adicionados aos frames atuais.
+* 0.5.5 - Adicionado uma verificação F5 para não perder trabalho.
+* 0.5.6 - Alterado opção de formas preenchidas e outline, agora tem dois botões Toggle que alternam.
 
 ## ======================
 

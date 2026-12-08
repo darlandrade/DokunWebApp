@@ -234,12 +234,26 @@
 		</aside>
 		<section class="center">
 			<div class="canvas-toolbar">
-				<div class="tool-context"><span class="context-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.2-1L19.1 8.1a2.1 2.1 0 0 0-3-3L5.2 16 4 20Z"/><path d="m14.8 6.2 3 3"/></svg></span><span id="toolName">Lápis</span><span class="divider"></span>
+				<div class="tool-context">
+					<span class="context-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.2-1L19.1 8.1a2.1 2.1 0 0 0-3-3L5.2 16 4 20Z"/><path d="m14.8 6.2 3 3"/></svg></span>
+					<span id="toolName">Lápis</span>
+					<span class="divider"></span>
 					<label>
-						<input type="checkbox" id="pixelPerfect"> Pixel perfect</label>
-					<label>
-						<input type="checkbox" id="fillShapes"> Preencher formas</label>
-				</div>
+						<input type="checkbox" id="pixelPerfect"> Pixel perfect
+					</label>
+					<div class="shape-fill-toggle" id="shapeFillToggle" role="group" aria-label="Estilo da forma" hidden>
+						<button type="button" id="shapeModeOutline" data-shape-fill="false" class="active" title="Contorno (apenas borda)" aria-label="Contorno (apenas borda)" aria-pressed="true">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+							<rect x="4" y="5" width="16" height="14" rx="1.5"/>
+							</svg>
+						</button>
+						<button type="button" id="shapeModeFill" data-shape-fill="true" title="Preenchido (com interior)" aria-label="Preenchido (com interior)" aria-pressed="false">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+							<rect x="4" y="5" width="16" height="14" rx="1.5" fill="currentColor" stroke="none"/>
+							</svg>
+						</button>
+					</div>
+				</div>	
 				<div class="view-controls"><span class="mirror-label">Simetria ao desenhar</span>
 					<button id="mirrorH" title="Espelhar cada ponto para o lado oposto (horizontal)" aria-label="Espelhamento horizontal">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -351,8 +365,8 @@
 
 				</div>
 			</div>
-			<div class="canvas-stage" id="stage">
-				<div class="canvas-wrap">
+			<div class="canvas-stage" id="stage">				
+				<div class="canvas-wrap">					
 					<canvas id="tilePreview" width="96" height="96" aria-hidden="true"></canvas>
 					<canvas id="composite" width="32" height="32" aria-hidden="true"></canvas>
 					<canvas id="canvas" width="32" height="32" aria-label="Tela de pixel art"></canvas>
@@ -365,6 +379,7 @@
 					<div id="selectionOutline" hidden></div>
 					<svg id="selectionMaskOutline" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 32 32"><path></path></svg>
 				</div>
+				
 				<section class="navigator-panel" id="navigatorPanel" aria-label="Painel de prévia e navegação">
 					<header><span>PRÉVIA</span>
 						<output id="navigatorDimensions">32 × 32</output>
@@ -629,6 +644,8 @@
 						<input type="radio" name="sheetDestination" value="replace"> Substituir os frames atuais</label>
 					<label>
 						<input type="radio" name="sheetDestination" value="insert" checked> Adicionar frames ao projeto</label>
+					<label>
+						<input type="radio" name="sheetDestination" value="merge"> Colocar sobre os frames existentes</label>
 				</div>
 				<label class="sheet-start-frame">Inserir a partir do frame
 					<input id="sheetStartFrame" type="number" min="1" value="1">
