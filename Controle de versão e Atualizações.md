@@ -1,10 +1,12 @@
-# Ver.: 0.3.3
+# Ver.: 0.5.3
 
 ## ======================
 
 ### Para fazer
 
-* Adicionar uma máscara na ferramenta Seleção
+* Criar um "Guid-only" esqueleto para auxiliar em animações
+* Trocar a checkbox Preencher Formas por botões que alternam entre Preenchido e Não preenchido, e mostra Retângulo ou Círculo a depender de quem estiver selecionado.
+
 
 ### Bugs
 
@@ -39,8 +41,13 @@
 * 0.2.0 - Adicionado um botão para centralizar a imagem com opção para todas camadas e todos os quadro e camadas.
 * 0.3.0 - Adicionado um botão para clonar layers para os outros frames.
 * 0.3.1 - Corrigido erro que fazia as layers substituírem outras layers nos frames.
-* 0.3.2 - Corrigido a seleção da varinha mágica
-* 0.3.3 - Adicionado uma máscara para melhor visualização da área selecionada
+* 0.3.2 - Corrigido a seleção da varinha mágica.
+* 0.3.3 - Adicionado uma máscara para melhor visualização da área selecionada.
+* 0.3.4 - Adicionado uma máscara na ferramenta Seleção.
+* 0.4.0 - Criado botão para alterar cores parecidas na layer.
+* 0.4.1 - Adicionado opção para alterar cores em todas as layers.
+* 0.5.2 - Adicionado um botão para mostrar/esconder todas as layers respeitando estado da layer ativa.
+* 0.5.3 - Agora o controle de camadas das configurções controla a opacidade das layers Inativas.
 
 ## ======================
 
@@ -98,3 +105,19 @@ Unsaved changes guard: Before opening another local/file project or importing a 
 
 Pointer \& modal edge cases: Make sure any modal or popover you add closes cleanly on Escape and backdrop click, and doesn't leave spaceDown, panning, or strokeErase stuck if focus shifts mid-drag.
 
+# =================
+Why a "Guide-Only" Skeleton Works So Well
+Zero pixel degradation: Because it doesn't rotate or stretch ImageData, you don't get jaggies, blur, or anti-aliasing artifacts on small sprites.
+
+Fits your existing canvas layer stack: You can draw it on a dedicated overlay/guide layer or canvas (similar to how gridOverlay and onion skin sit over/under the active layer) without polluting exported PNGs, GIFs, or sprite sheets.
+
+Great with Onion Skin: Positioning a joint/bone guide on Frame 2 while seeing Frame 1's onion skin gives you a clear target silhouette to draw around by hand.
+
+Practical Ways to Build It Simply
+Simple joint nodes + bones: Store a lightweight list of joints { id, x, y, parentId } (in canvas pixel coordinates) for the active frame (or copied when duplicating/adding frames), rendered as crisp lines + small joint circles on an overlay canvas that never gets exported.
+
+Drag joints to pose, then draw: Let the user toggle "Show skeleton" / "Edit pose", drag joint points around, and switch back to Pencil/Line/etc. to draw around the guide.
+
+Optional "Copy pose from previous frame": Huge time-saver for walk/idle/attack cycles so you just nudge a couple of joints per frame.
+
+# ============

@@ -68,56 +68,86 @@
 			<div class="tool-group">
 				<p class="eyebrow">FERRAMENTAS</p>
 				<div class="tool-grid" id="tools">
-					<button class="tool active" data-tool="pencil" title="Lápis (B)">
-						<svg viewBox="0 0 24 24" aria-hidden="true">
-							<path d="m4 20 4.2-1L19.1 8.1a2.1 2.1 0 0 0-3-3L5.2 16 4 20Z" />
-							<path d="m14.8 6.2 3 3" />
-						</svg><span>Lápis</span></button>
-					<button class="tool" data-tool="eraser" title="Borracha (E)">
-						<svg viewBox="0 0 24 24" aria-hidden="true">
-							<path d="m7 17-3-3a2 2 0 0 1 0-2.8l7.2-7.3a2 2 0 0 1 2.9 0l6 6a2 2 0 0 1 0 2.9L15 19H9l-2-2Z" />
-							<path d="m8 8 8 8M9 19h11" />
-						</svg><span>Borracha</span></button>
-					<button class="tool" data-tool="fill" title="Balde de tinta (P)">
-						<svg viewBox="0 0 24 24" aria-hidden="true">
-							<path d="m4 12 8-8 8 8-8 8-8-8Z" />
-							<path d="m12 4 8 8M4 12h16M19 18c0 1.1-.9 2-2 2s-2-.9-2-2 2-3.2 2-3.2 2 2.1 2 3.2Z" />
-						</svg><span>Balde</span></button>
-					<button class="tool" data-tool="smartFill" title="Preencher cores iguais (Shift + B)">
-						<svg viewBox="0 0 24 24" aria-hidden="true">
-							<path d="M4 4h16v16H4zM4 13h8v7H4zM16 3v5M13.5 5.5h5M17 12v3M15.5 13.5h3" />
-						</svg><span>Cor global</span></button>
-					<button class="tool" data-tool="line" title="Linha (L)">
-						<svg viewBox="0 0 24 24" aria-hidden="true">
-							<path d="M5 19 19 5M5 16v3h3M16 5h3v3" />
-						</svg><span>Linha</span></button>
-					<button class="tool" data-tool="rectangle" title="Retângulo (R)">
-						<svg viewBox="0 0 24 24" aria-hidden="true">
-							<rect x="4" y="5" width="16" height="14" rx="1" />
-						</svg><span>Retângulo</span></button>
-					<button class="tool" data-tool="circle" title="Círculo (C)">
-						<svg viewBox="0 0 24 24" aria-hidden="true">
-							<circle cx="12" cy="12" r="8" />
-						</svg><span>Círculo</span></button>
-					<button class="tool" data-tool="picker" title="Conta-gotas (G)">
-						<svg viewBox="0 0 24 24" aria-hidden="true">
-							<path d="m14 6 4 4M5 19l3.5-.7L20 6.8 17.2 4 5.7 15.5 5 19Z" />
-							<path d="m13 7 4 4" />
-						</svg><span>Conta-gotas</span></button>
-					<button class="tool" data-tool="select" title="Seleção (S)">
-						<svg viewBox="0 0 24 24" aria-hidden="true">
-							<path d="M8 4H5v3M16 4h3v3M19 16v3h-3M5 16v3h3" stroke-dasharray="2 2" />
-							<path d="M9 9h6v6H9z" />
-						</svg><span>Seleção</span></button>
-					<button class="tool" data-tool="move" title="Mover (M)">
-						<svg viewBox="0 0 24 24" aria-hidden="true">
-							<path d="M12 3 9 6h2v5H6V9l-3 3 3 3v-2h5v5H9l3 3 3-3h-2v-5h5v2l3-3-3-3v2h-5V6h2l-3-3Z" />
-						</svg><span>Mover</span></button>
-					<button class="tool" data-tool="magic" title="Varinha mágica (W)">
-						<svg viewBox="0 0 24 24" aria-hidden="true">
-							<path d="m5 19 10-10 3 3L8 22H5zM16 3l.7 2.3L19 6l-2.3.7L16 9l-.7-2.3L13 6l2.3-.7L16 3ZM6 3l.5 1.5L8 5l-1.5.5L6 7l-.5-1.5L4 5l1.5-.5L6 3Z" />
-						</svg><span>Varinha</span></button>
-				</div>
+          <button class="tool active" data-tool="pencil" title="Lápis (P)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4L16.5 3.5Z"/>
+              <path d="m14 6 4 4"/>
+            </svg><span>Lápis</span>
+          </button>
+
+          <button class="tool" data-tool="eraser" title="Borracha (E)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m20 11-7-7a2 2 0 0 0-2.8 0L4 10.2a2 2 0 0 0 0 2.8l5 5h10l1.5-1.5a2 2 0 0 0 0-2.8L20 11Z"/>
+              <path d="m7.5 10.5 6 6M9 18h11"/>
+            </svg><span>Borracha</span>
+          </button>
+
+          <button class="tool" data-tool="fill" title="Balde de tinta (B)">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="currentColor" stroke="none" d="M16.5,2.6A1.8,1.8,0,0,0,15.1,2a2,2,0,0,0-1.4.6,1.9,1.9,0,0,0,0,2.8L19.4,11,6.2,24.1a3.9,3.9,0,0,0,0,5.6L19.4,42.8A3.8,3.8,0,0,0,22.2,44,3.9,3.9,0,0,0,25,42.8L41,26.9ZM9.1,26.9l13.1-13,13,13Z"/>
+              <path fill="currentColor" stroke="none" d="M41,32s-4,5.8-4,8a4,4,0,0,0,8,0C45,37.8,41,32,41,32Z"/>
+            </svg><span>Balde</span>
+          </button>
+
+            <button class="tool" data-tool="smartFill" title="Preencher cores iguais (Shift + B)">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="currentColor" stroke="none" transform="translate(2, 5) scale(0.78)" d="M16.5,2.6A1.8,1.8,0,0,0,15.1,2a2,2,0,0,0-1.4.6,1.9,1.9,0,0,0,0,2.8L19.4,11,6.2,24.1a3.9,3.9,0,0,0,0,5.6L19.4,42.8A3.8,3.8,0,0,0,22.2,44,3.9,3.9,0,0,0,25,42.8L41,26.9ZM9.1,26.9l13.1-13,13,13Z"/>
+              <path fill="currentColor" stroke="none" transform="translate(14, 7) scale(0.55)" d="M41,32s-4,5.8-4,8a4,4,0,0,0,8,0C45,37.8,41,32,41,32Z"/>
+              <path fill="currentColor" stroke="none" transform="translate(20, 15) scale(0.55)" d="M41,32s-4,5.8-4,8a4,4,0,0,0,8,0C45,37.8,41,32,41,32Z"/>
+              <path fill="currentColor" stroke="none" transform="translate(13, 21) scale(0.55)" d="M41,32s-4,5.8-4,8a4,4,0,0,0,8,0C45,37.8,41,32,41,32Z"/>
+            </svg><span>Cor global</span>
+            </button>
+
+          <button class="tool" data-tool="line" title="Linha (L)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="5" cy="19" r="2"/>
+              <circle cx="19" cy="5" r="2"/>
+              <path d="M6.5 17.5 17.5 6.5"/>
+            </svg><span>Linha</span>
+          </button>
+
+          <button class="tool" data-tool="rectangle" title="Retângulo (R)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="6" width="16" height="12" rx="1.5"/>
+            </svg><span>Retângulo</span>
+          </button>
+
+          <button class="tool" data-tool="circle" title="Círculo (C)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="8"/>
+            </svg><span>Círculo</span>
+          </button>
+
+          <button class="tool" data-tool="picker" title="Conta-gotas (G)">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path fill="currentColor" stroke="none" d="M27.7,3.3c-1.5-1.5-3.9-1.5-5.4,0L17,8.6l-1.3-1.3c-0.4-0.4-1-0.4-1.4,0s-0.4,1,0,1.4l1.3,1.3L5,20.6
+                c-0.6,0.6-1,1.4-1.1,2.3C3.3,23.4,3,24.2,3,25c0,1.7,1.3,3,3,3c0.8,0,1.6-0.3,2.2-0.9C9,27,9.8,26.6,10.4,26L21,15.4l1.3,1.3
+                c0.2,0.2,0.5,0.3,0.7,0.3s0.5-0.1,0.7-0.3c0.4-0.4,0.4-1,0-1.4L22.4,14l5.3-5.3C29.2,7.2,29.2,4.8,27.7,3.3z M9,24.6
+                c-0.4,0.4-0.8,0.6-1.3,0.5c-0.4,0-0.7,0.2-0.9,0.5C6.7,25.8,6.3,26,6,26c-0.6,0-1-0.4-1-1c0-0.3,0.2-0.7,0.5-0.8
+                c0.3-0.2,0.5-0.5,0.5-0.9c0-0.5,0.2-1,0.5-1.3L17,11.4l2.6,2.6L9,24.6z"/>
+            </svg><span>Conta-gotas</span>
+          </button>
+
+          <button class="tool" data-tool="select" title="Seleção (S)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 4H5v4M15 4h4v4M19 15v4h-4M5 15v4h4" stroke-dasharray="2.5 2"/>
+            </svg><span>Seleção</span>
+          </button>
+
+          <button class="tool" data-tool="move" title="Mover (M)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v18M3 12h18"/>
+              <path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>
+            </svg><span>Mover</span>
+          </button>
+
+          <button class="tool" data-tool="magic" title="Varinha mágica (W)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" stroke="none" d="M3.3 18.3 15.6 6l2.4 2.4L5.7 20.7l-2.4-2.4Zm13.4-13.4 1.7-1.7a1.7 1.7 0 0 1 2.4 2.4l-1.7 1.7-2.4-2.4Z"/>
+              <path fill="currentColor" stroke="none" d="M12 2.5l.8 2.2L15 5.5l-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8L12 2.5Zm7.5 6.5.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6.6-1.6ZM6.5 8l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5.5-1.4Z"/>
+            </svg><span>Varinha</span>
+          </button>
+        </div>
 			</div>
 			<div class="brush-section">
 				<p class="eyebrow">PINCEL</p>
@@ -150,8 +180,8 @@
 						</div>
 					</div>
 					<div class="swatch-row">
-						<label class="color-secondary" title="Cor secundária" style="--swatch-color: #0045ab;">
-							<input type="color" id="secondaryColor" value="#0045ab">
+						<label class="color-secondary" title="Cor secundária" style="--swatch-color: #AF0B0B;">
+							<input type="color" id="secondaryColor" value="#AF0B0B">
 						</label>
 						<div class="color-adjustments">
 							<button type="button" data-color-adjust="secondaryColor" data-brightness="0.1" title="Clarear cor secundária" aria-label="Clarear cor secundária">
@@ -310,11 +340,11 @@
 								<p>Visualize as repetições ao redor do quadro enquanto desenha.</p>
 							</section>
 							<section class="settings-page" id="settingsLayerPage" hidden>
-								<label class="layer-opacity-control">Opacidade da camada ativa
-									<output id="opacityOut">100%</output>
-									<input type="range" min="0" max="100" value="100" id="opacity">
+								<label class="layer-opacity-control">Opacidade das camadas inativas
+									<output id="opacityOut">50%</output>
+									<input type="range" min="0" max="100" value="50" id="opacity">
 								</label>
-								<p>A camada selecionada fica em 100%; as demais ficam em 50%.</p>
+								<p>A camada ativa fica em 100%; o controle ajusta as demais.</p>
 							</section>
 						</section>
 					</div>
@@ -452,6 +482,12 @@
 					
 				</div>
         <div class="icon-actions">
+			<button type="button" id="toggleOtherLayers" title="Mostrar/ocultar outras camadas" aria-label="Mostrar/ocultar outras camadas">
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
+					<circle cx="12" cy="12" r="3" />
+				</svg>
+			</button>
           <button id="mergeLayerDown" title="Mesclar com camada abaixo" aria-label="Mesclar com camada abaixo">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 4v12m0 0-4-4m4 4 4-4M5 20h14" />
@@ -491,37 +527,72 @@
 			</section>
 			<section class="panel quick-panel">
 				<div class="panel-title">
-					<div><span class="eyebrow">AJUSTES</span>
-						<h2>Transformar arte</h2></div>
+					<div>
+					<span class="eyebrow">AJUSTES</span>
+					<h2>Transformar arte</h2>
+					</div>
 				</div>
 				<div class="transform-grid">
-          <button data-transform="flipH">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 4v16" stroke-dasharray="2 2"/>
-              <path d="m8 8-4 4 4 4"/>
-              <path d="m16 8 4 4-4 4"/>
-            </svg><span>Virar H</span>
-          </button>
-          <button data-transform="flipV">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 12h16" stroke-dasharray="2 2"/>
-              <path d="m8 8 4-4 4 4"/>
-              <path d="m8 16 4 4 4-4"/>
-            </svg><span>Virar V</span>
-          </button>
-          <button data-transform="rotateL">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 11a7 7 0 1 1 2 5.2"/>
-              <path d="M5 5v6h6"/>
-            </svg><span>Girar −90°</span>
-          </button>
-          <button data-transform="rotateR">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M19 11a7 7 0 1 0-2 5.2"/>
-              <path d="M19 5v6h-6"/>
-            </svg><span>Girar +90°</span>
-          </button>
-        </div>
+					<button type="button" data-transform="flipH">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M12 4v16" stroke-dasharray="2 2"/>
+						<path d="m8 8-4 4 4 4"/>
+						<path d="m16 8 4 4-4 4"/>
+					</svg><span>Virar H</span>
+					</button>
+					<button type="button" data-transform="flipV">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M4 12h16" stroke-dasharray="2 2"/>
+						<path d="m8 8 4-4 4 4"/>
+						<path d="m8 16 4 4 4-4"/>
+					</svg><span>Virar V</span>
+					</button>
+					<button type="button" data-transform="rotateL">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M5 11a7 7 0 1 1 2 5.2"/>
+						<path d="M5 5v6h6"/>
+					</svg><span>Girar −90°</span>
+					</button>
+					<button type="button" data-transform="rotateR">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M19 11a7 7 0 1 0-2 5.2"/>
+						<path d="M19 5v6h-6"/>
+					</svg><span>Girar +90°</span>
+					</button>
+				</div>
+
+				<button type="button" id="colorShiftBtn" class="color-shift-trigger" aria-expanded="false" aria-controls="colorShiftPanel" >
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+					<circle cx="12" cy="12" r="8"/>
+					<path d="M12 4a8 8 0 0 1 0 16"/>
+					</svg><span>Trocar cor</span>
+				</button>
+
+				<section class="color-shift-panel" id="colorShiftPanel" hidden>
+					<header>
+						<span>TROCAR COR</span>
+						<button type="button" id="colorShiftClose" aria-label="Fechar">×</button>
+					</header>
+					<div class="color-shift-pickers">
+						<label>De
+							<input type="color" id="shiftSourceColor" value="#2563eb">
+						</label>
+						<label>Para
+							<input type="color" id="shiftTargetColor" value="#dc2626">
+						</label>
+					</div>
+					<label class="color-shift-slider">Tolerância
+						<output id="shiftToleranceOut">35°</output>
+						<input type="range" id="shiftTolerance" min="1" max="180" value="35">
+					</label>
+					<label class="color-shift-toggle">
+						<input type="checkbox" id="shiftAllLayers"> Todas as camadas
+					</label>
+					<div class="color-shift-actions">
+						<button type="button" class="quiet" id="shiftPickSourceBtn">Pegar da tela</button>
+						<button type="button" class="export" id="applyColorShiftBtn">Aplicar</button>
+					</div>
+				</section>
 			</section>
 			<div class="tip-card"><span>✦</span>
 				<p><b>Dica rápida</b>
