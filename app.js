@@ -39,15 +39,15 @@
   function storeActive(){frames[activeFrame].layers[activeLayer]=ctx.getImageData(0,0,canvas.width,canvas.height)}
   function expandDocumentToFit(width,height){const nextWidth=Math.max(canvas.width,width),nextHeight=Math.max(canvas.height,height);if(nextWidth===canvas.width&&nextHeight===canvas.height)return false;storeActive();frames.forEach(frame=>{frame.layers=frame.layers.map(source=>{const expanded=new ImageData(nextWidth,nextHeight),copyWidth=Math.min(source.width,nextWidth)*4,copyHeight=Math.min(source.height,nextHeight);for(let y=0;y<copyHeight;y++)expanded.data.set(source.data.subarray(y*source.width*4,y*source.width*4+copyWidth),y*nextWidth*4);return expanded})});canvas.width=composite.width=nextWidth;canvas.height=composite.height=nextHeight;$('#widthInput').value=nextWidth;$('#heightInput').value=nextHeight;syncResizeState();ctx.putImageData(activeImage(),0,0);renderComposite();return true}
   function fitImageData(source,width,height){const fitted=new ImageData(width,height),copyWidth=Math.min(source.width,width)*4,copyHeight=Math.min(source.height,height);for(let y=0;y<copyHeight;y++)fitted.data.set(source.data.subarray(y*source.width*4,y*source.width*4+copyWidth),y*width*4);return fitted}
-  function captureStructure(){storeActive();return {frames:frames.map(frame=>({meta:frame.meta.map(layer=>({...layer})),layers:frame.layers.slice()})),activeFrame,activeLayer,width:canvas.width,height:canvas.height}}
+  function captureStructure(){storeActive();return {frames:frames.map(frame=>({meta:frame.meta.map(layer=>({...layer})),layers:frame.layers.slice(),skeleton:copyPose(frame.skeleton)})),activeFrame,activeLayer,width:canvas.width,height:canvas.height}}
   function pushStructureUndo(){undo.push({kind:'structure',state:captureStructure()});if(undo.length>50)undo.shift();redo=[]}
   function pushUndo(){storeActive();undo.push({kind:'image',frameIndex:activeFrame,layerIndex:activeLayer,image:activeImage()});if(undo.length>50)undo.shift();redo=[]}
   function centerLayerImage(image){const width=image.width,height=image.height,data=image.data;let left=width,top=height,right=-1,bottom=-1;for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(data[(y*width+x)*4+3]){if(x<left)left=x;if(x>right)right=x;if(y<top)top=y;if(y>bottom)bottom=y}if(right<left||bottom<top)return null;const offsetX=Math.round((width-(right-left+1))/2)-left,offsetY=Math.round((height-(bottom-top+1))/2)-top;if(offsetX===0&&offsetY===0)return null;const centered=new ImageData(width,height),startX=Math.max(0,-offsetX),endX=Math.min(width,width-offsetX),copyWidth=endX-startX;if(copyWidth<=0)return centered;for(let y=0;y<height;y++){const targetY=y+offsetY;if(targetY<0||targetY>=height)continue;const sourceStart=(y*width+startX)*4,targetStart=(targetY*width+startX+offsetX)*4;centered.data.set(data.subarray(sourceStart,sourceStart+copyWidth*4),targetStart)}return centered;}
   function alignImageToCenter(scope){const targets=[];if(scope==='allFrames')frames.forEach((frame,frameIndex)=>frame.layers.forEach((_,layerIndex)=>targets.push({frameIndex,layerIndex})));else if(scope==='allLayers')frames[activeFrame].layers.forEach((_,layerIndex)=>targets.push({frameIndex:activeFrame,layerIndex}));else targets.push({frameIndex:activeFrame,layerIndex:activeLayer});const changes=targets.map(target=>({...target,image:centerLayerImage(frames[target.frameIndex].layers[target.layerIndex])})).filter(target=>target.image);if(!changes.length)return;if(scope==='active')pushUndo();else pushStructureUndo();changes.forEach(({frameIndex,layerIndex,image})=>{frames[frameIndex].layers[layerIndex]=image});layers=frames[activeFrame].meta;ctx.putImageData(activeImage(),0,0);renderComposite();renderFrames();}
-  function restoreStructure(state){frames=state.frames.map(frame=>({meta:frame.meta.map(layer=>({...layer})),layers:frame.layers.slice()}));canvas.width=composite.width=state.width;canvas.height=composite.height=state.height;activeFrame=Math.max(0,Math.min(state.activeFrame,frames.length-1));layers=frames[activeFrame].meta;activeLayer=Math.max(0,Math.min(state.activeLayer,layers.length-1));ctx.putImageData(activeImage(),0,0);$('#widthInput').value=canvas.width;$('#heightInput').value=canvas.height;selection=null;drawSelection();setZoom(zoom);renderLayers();renderComposite();renderFrames()}
+  function restoreStructure(state){frames=state.frames.map(frame=>({meta:frame.meta.map(layer=>({...layer})),layers:frame.layers.slice(),skeleton:copyPose(frame.skeleton)}));canvas.width=composite.width=state.width;canvas.height=composite.height=state.height;activeFrame=Math.max(0,Math.min(state.activeFrame,frames.length-1));layers=frames[activeFrame].meta;activeLayer=Math.max(0,Math.min(state.activeLayer,layers.length-1));ctx.putImageData(activeImage(),0,0);$('#widthInput').value=canvas.width;$('#heightInput').value=canvas.height;selection=null;drawSelection();setZoom(zoom);renderLayers();renderComposite();renderFrames()}
   function restoreHistoryEntry(entry,opposite){if(entry.kind==='structure'){opposite.push({kind:'structure',state:captureStructure()});restoreStructure(entry.state);return}storeActive();const {frameIndex,layerIndex}=entry;opposite.push({kind:'image',frameIndex,layerIndex,image:frames[frameIndex].layers[layerIndex]});activeFrame=frameIndex;layers=frames[activeFrame].meta;activeLayer=Math.min(layerIndex,layers.length-1);frames[frameIndex].layers[layerIndex]=entry.image;ctx.putImageData(activeImage(),0,0);selection=null;drawSelection();renderLayers();renderComposite();renderFrames()}
   function frameCanvas(index){const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;const c=out.getContext('2d'),meta=frames[index].meta;for(let i=frames[index].layers.length-1;i>=0;i--){if(!meta[i]?.visible)continue;const temp=document.createElement('canvas');temp.width=canvas.width;temp.height=canvas.height;temp.getContext('2d').putImageData(frames[index].layers[i],0,0);c.globalAlpha=meta[i].opacity;c.drawImage(temp,0,0)}c.globalAlpha=1;return out}
-  function renderComposite(frame=activeFrame,includeOnion=true,fullLayerOpacity=false){composite.width=canvas.width;composite.height=canvas.height;overlay.width=canvas.width;overlay.height=canvas.height;comp.clearRect(0,0,canvas.width,canvas.height);over.clearRect(0,0,canvas.width,canvas.height);const onionFrame=activeFrame+(onionDirection==='previous'?-1:1);if(includeOnion&&onion&&frame===activeFrame&&onionFrame>=0&&onionFrame<frames.length){const ghost=frameCanvas(onionFrame),tint=document.createElement('canvas');tint.width=canvas.width;tint.height=canvas.height;const tc=tint.getContext('2d');tc.drawImage(ghost,0,0);tc.globalCompositeOperation='source-in';tc.fillStyle=onionDirection==='previous'?'#751179':'#08751a';tc.fillRect(0,0,tint.width,tint.height);comp.globalAlpha=.5;comp.drawImage(tint,0,0);comp.globalAlpha=1}const editing=includeOnion&&frame===activeFrame;const frameMeta=frames[frame].meta;for(let i=frames[frame].layers.length-1;i>=0;i--){if(editing&&i<=activeLayer)continue;if(!frameMeta[i]?.visible)continue;const temp=document.createElement('canvas');temp.width=canvas.width;temp.height=canvas.height;temp.getContext('2d').putImageData(frames[frame].layers[i],0,0);comp.globalAlpha=fullLayerOpacity?1:frameMeta[i].opacity;comp.drawImage(temp,0,0)}comp.globalAlpha=1;if(editing){for(let i=activeLayer-1;i>=0;i--){if(!frameMeta[i]?.visible)continue;const temp=document.createElement('canvas');temp.width=canvas.width;temp.height=canvas.height;temp.getContext('2d').putImageData(frames[frame].layers[i],0,0);over.globalAlpha=frameMeta[i].opacity;over.drawImage(temp,0,0)}over.globalAlpha=1;canvas.style.opacity=frameMeta[activeLayer].opacity;canvas.style.visibility=frameMeta[activeLayer].visible?'visible':'hidden';overlay.style.visibility='visible'}else overlay.style.visibility='hidden';drawNavigator();drawTileModePreview();}
+  function renderComposite(frame=activeFrame,includeOnion=true,fullLayerOpacity=false){composite.width=canvas.width;composite.height=canvas.height;overlay.width=canvas.width;overlay.height=canvas.height;comp.clearRect(0,0,canvas.width,canvas.height);over.clearRect(0,0,canvas.width,canvas.height);const onionFrame=activeFrame+(onionDirection==='previous'?-1:1);if(includeOnion&&onion&&frame===activeFrame&&onionFrame>=0&&onionFrame<frames.length){const ghost=frameCanvas(onionFrame),tint=document.createElement('canvas');tint.width=canvas.width;tint.height=canvas.height;const tc=tint.getContext('2d');tc.drawImage(ghost,0,0);tc.globalCompositeOperation='source-in';tc.fillStyle=onionDirection==='previous'?'#751179':'#08751a';tc.fillRect(0,0,tint.width,tint.height);comp.globalAlpha=.5;comp.drawImage(tint,0,0);comp.globalAlpha=1}const editing=includeOnion&&frame===activeFrame;const frameMeta=frames[frame].meta;for(let i=frames[frame].layers.length-1;i>=0;i--){if(editing&&i<=activeLayer)continue;if(!frameMeta[i]?.visible)continue;const temp=document.createElement('canvas');temp.width=canvas.width;temp.height=canvas.height;temp.getContext('2d').putImageData(frames[frame].layers[i],0,0);comp.globalAlpha=fullLayerOpacity?1:frameMeta[i].opacity;comp.drawImage(temp,0,0)}comp.globalAlpha=1;if(editing){for(let i=activeLayer-1;i>=0;i--){if(!frameMeta[i]?.visible)continue;const temp=document.createElement('canvas');temp.width=canvas.width;temp.height=canvas.height;temp.getContext('2d').putImageData(frames[frame].layers[i],0,0);over.globalAlpha=frameMeta[i].opacity;over.drawImage(temp,0,0)}over.globalAlpha=1;canvas.style.opacity=frameMeta[activeLayer].opacity;canvas.style.visibility=frameMeta[activeLayer].visible?'visible':'hidden';overlay.style.visibility='visible'}else overlay.style.visibility='hidden';drawNavigator();drawTileModePreview();drawSkeleton(frame,includeOnion);}
   function toggleOnionSkin() {onion = !onion;  const btn = $('#onionBtn');if (btn) btn.style.color = onion ? 'var(--green)' : '';renderComposite();}
   function setOnionDirection(direction) {if (direction !== 'previous' && direction !== 'next') return;onionDirection = direction;updateOnionDirectionButton();renderComposite();}
   function renderFrames(){const host=$('#frames');host.innerHTML='';frames.forEach((f,i)=>{const b=document.createElement('button');b.className='frame'+(i===activeFrame?' active':'');b.innerHTML=`<canvas width="${canvas.width}" height="${canvas.height}"></canvas><span>Quadro ${String(i+1).padStart(2,'0')}</span>`;const fc=b.querySelector('canvas'),fx=fc.getContext('2d');for(let j=f.layers.length-1;j>=0;j--){const meta=f.meta[j];if(!meta?.visible)continue;const temp=document.createElement('canvas');temp.width=canvas.width;temp.height=canvas.height;temp.getContext('2d').putImageData(f.layers[j],0,0);fx.globalAlpha=meta.opacity;fx.drawImage(temp,0,0)}fx.globalAlpha=1;b.onclick=()=>selectFrame(i);host.append(b)});updateDimensions()}
@@ -195,7 +195,7 @@
   function setMirror(mode){mirrorMode=mode;[['mirrorH','h'],['mirrorV','v'],['mirrorD','both']].forEach(([id,m])=>$('#'+id).classList.toggle('mirror-active',mirrorMode===m));$('#mirrorOff').classList.toggle('mirror-active',mirrorMode==='none');drawGrid();if(pixelPerfectStroke)renderPixelPerfectPreview();if(drawing&&['line','rectangle','circle'].includes(tool))renderShapePreview(shapeEnd||start)}
   $('#mirrorH').onclick=()=>setMirror('h');$('#mirrorV').onclick=()=>setMirror('v');$('#mirrorD').onclick=()=>setMirror('both');$('#mirrorOff').onclick=()=>setMirror('none');
   $('#addFrame').onclick=()=>{pushStructureUndo();const frame={meta:layers.map(l=>({...l})),layers:layers.map(()=>newLayerImage())};frames.splice(activeFrame+1,0,frame);selectFrame(activeFrame+1)};
-  $('#duplicateFrame').onclick=()=>{pushStructureUndo();const source=frames[activeFrame],copy={meta:source.meta.map(l=>({...l})),layers:source.layers.map(im=>new ImageData(new Uint8ClampedArray(im.data),canvas.width,canvas.height))};frames.splice(activeFrame+1,0,copy);selectFrame(activeFrame+1)};
+  $('#duplicateFrame').onclick=()=>{pushStructureUndo();const source=frames[activeFrame],copy={meta:source.meta.map(l=>({...l})),layers:source.layers.map(im=>new ImageData(new Uint8ClampedArray(im.data),canvas.width,canvas.height)),skeleton:copyPose(source.skeleton)};frames.splice(activeFrame+1,0,copy);selectFrame(activeFrame+1)};
   $('#deleteFrame').onclick=()=>{if(frames.length<2)return;pushStructureUndo();frames.splice(activeFrame,1);activeFrame=Math.max(0,activeFrame-1);layers=frames[activeFrame].meta;activeLayer=Math.min(activeLayer,layers.length-1);ctx.putImageData(activeImage(),0,0);renderLayers();renderComposite();renderFrames()};
   function shiftFrame(delta){const to=activeFrame+delta;if(to<0||to>=frames.length)return;pushStructureUndo();[frames[activeFrame],frames[to]]=[frames[to],frames[activeFrame]];activeFrame=to;layers=frames[to].meta;activeLayer=Math.min(activeLayer,layers.length-1);ctx.putImageData(activeImage(),0,0);renderLayers();renderComposite();renderFrames()}
   $('#frameLeft').onclick=()=>shiftFrame(-1);$('#frameRight').onclick=()=>shiftFrame(1);
@@ -361,7 +361,7 @@
   const LOCAL_PROJECTS_KEY='mirkonpixl.localProjects.v1';
   function readLocalProjects(){try{const value=JSON.parse(localStorage.getItem(LOCAL_PROJECTS_KEY)||'[]');return Array.isArray(value)?value.filter(p=>p&&typeof p.id==='string'&&typeof p.name==='string'&&typeof p.payload==='string'):[]}catch{return []}}
   function writeLocalProjects(items){localStorage.setItem(LOCAL_PROJECTS_KEY,JSON.stringify(items))}
-  function makeProjectData(){storeActive();return {format:'MirkonPixlWeb',version:2,width:canvas.width,height:canvas.height,frames:frames.map(f=>({meta:f.meta.map(l=>({name:l.name,visible:l.visible,opacity:l.opacity,locked:!!l.locked})),layers:f.layers.map(imageToBase64)})),fps:+$('#fps').value,primaryColor:$('#primaryColor').value,secondaryColor:$('#secondaryColor').value}}
+  function makeProjectData(){storeActive();return {format:'MirkonPixlWeb',version:2,width:canvas.width,height:canvas.height,frames:frames.map(f=>({meta:f.meta.map(l=>({name:l.name,visible:l.visible,opacity:l.opacity,locked:!!l.locked})),layers:f.layers.map(imageToBase64),skeleton:copyPose(f.skeleton)})),fps:+$('#fps').value,primaryColor:$('#primaryColor').value,secondaryColor:$('#secondaryColor').value}}
   function confirmUnsavedChanges(action){
     cancelPointerGesture();
     if(playback!==null){clearTimeout(playback);playback=null;playbackTick=null;setPlaybackIcon(false);ctx.putImageData(activeImage(),0,0);renderComposite();$$('.frame').forEach((frame,index)=>frame.classList.toggle('active',index===activeFrame))}
@@ -369,11 +369,13 @@
     return confirm(`Há alterações não salvas. Deseja descartá-las para ${action}?`)
   }
   function markProjectSaved(project=null){try{lastSavedProjectSnapshot=JSON.stringify(project||makeProjectData())}catch{lastSavedProjectSnapshot=null}}
-  function updateLocalProjectList(){const host=$('#localProjectsList'),items=readLocalProjects().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));host.innerHTML='';if(!items.length){host.innerHTML='<p class="local-projects-empty">Nenhum projeto salvo neste navegador.</p>';selectedLocalProjectId=null}else items.forEach(item=>{const button=document.createElement('button');button.type='button';button.className='local-project-item'+(item.id===selectedLocalProjectId?' selected':'');button.setAttribute('role','option');button.setAttribute('aria-selected',String(item.id===selectedLocalProjectId));const title=document.createElement('span');title.textContent=item.name;const meta=document.createElement('small');meta.textContent=`${item.width} × ${item.height} · ${item.frames} quadros`;button.append(title,meta);button.onclick=()=>{selectedLocalProjectId=item.id;$('#localProjectName').value=item.name;updateLocalProjectList()};host.append(button)});$('#openLocalProject').disabled=!selectedLocalProjectId;$('#renameLocalProject').disabled=!selectedLocalProjectId;$('#deleteLocalProject').disabled=!selectedLocalProjectId;$('#localProjectsStatus').textContent=items.length?`${items.length} projeto${items.length===1?'':'s'} salvo${items.length===1?'':'s'} neste navegador.`:''}
+  function updateLocalProjectList(){const host=$('#localProjectsList'),items=readLocalProjects().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));host.innerHTML='';if(!items.length){host.innerHTML='<p class="local-projects-empty">Nenhum projeto salvo neste navegador.</p>';selectedLocalProjectId=null}else items.forEach(item=>{const button=document.createElement('button');button.type='button';button.className='local-project-item'+(item.id===selectedLocalProjectId?' selected':'');button.setAttribute('role','option');button.setAttribute('aria-selected',String(item.id===selectedLocalProjectId));const title=document.createElement('span');title.textContent=item.name;const meta=document.createElement('small');meta.textContent=`${item.width} × ${item.height} · ${item.frames} quadros`;button.append(title,meta);button.onclick=()=>{selectedLocalProjectId=item.id;$('#localProjectName').value=item.name;updateLocalProjectList()};host.append(button)});$('#openLocalProject').disabled=!selectedLocalProjectId;$('#duplicateLocalProject').disabled = !selectedLocalProjectId;$('#renameLocalProject').disabled=!selectedLocalProjectId;$('#deleteLocalProject').disabled=!selectedLocalProjectId;$('#localProjectsStatus').textContent=items.length?`${items.length} projeto${items.length===1?'':'s'} salvo${items.length===1?'':'s'} neste navegador.`:''}
+  function makeDuplicateProjectName(baseName, existingItems) {const taken = new Set(existingItems.map(p => p.name.toLocaleLowerCase()));const first = `${baseName} (cópia)`;if (!taken.has(first.toLocaleLowerCase())) return first;let n = 2;while (taken.has(`${baseName} (cópia ${n})`.toLocaleLowerCase())) n++;return `${baseName} (cópia ${n})`;}
   function openLocalProjects(){const active=readLocalProjects().find(p=>p.id===currentLocalProjectId);selectedLocalProjectId=active?.id||null;$('#localProjectName').value=active?.name||($('#docName').textContent==='Sem título'?'':$('#docName').textContent.replace(/\.mirkonpixl$/i,''));updateLocalProjectList();$('#localProjectsDialog').showModal()}
   $('#localProjectsBtn').onclick=openLocalProjects;$('#localProjectsDialog form').addEventListener('submit',e=>e.preventDefault());$('#closeLocalProjects').onclick=()=>$('#localProjectsDialog').close();$('#localProjectsDialog').addEventListener('click',e=>{if(e.target===$('#localProjectsDialog'))$('#localProjectsDialog').close()});
   $('#saveLocalProject').onclick=()=>{const name=$('#localProjectName').value.trim();if(!name){$('#localProjectsStatus').textContent='Digite um nome para o projeto.';$('#localProjectName').focus();return}const items=readLocalProjects();let existing=currentLocalProjectId?items.find(p=>p.id===currentLocalProjectId):null;const duplicate=items.find(p=>p.name.toLocaleLowerCase()===name.toLocaleLowerCase()&&p.id!==existing?.id);if(existing&&!confirm(`Substituir o projeto salvo “${existing.name}” pelas alterações atuais?`))return;if(duplicate){if(!confirm(`Já existe um projeto chamado “${duplicate.name}”. Deseja substituí-lo?`))return;existing=duplicate}try{const project=makeProjectData(),record={id:existing?.id||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),name,width:project.width,height:project.height,frames:project.frames.length,updatedAt:Date.now(),payload:JSON.stringify(project)};const next=items.filter(p=>p.id!==record.id);next.push(record);writeLocalProjects(next);currentLocalProjectId=record.id;selectedLocalProjectId=record.id;$('#docName').textContent=name;markProjectSaved(project);updateLocalProjectList();$('#localProjectsStatus').textContent=`“${name}” salvo neste navegador.`}catch(err){$('#localProjectsStatus').textContent='Não foi possível salvar. O armazenamento local pode estar cheio.';alert(`Falha ao salvar no navegador: ${err.name==='QuotaExceededError'?'o armazenamento local está cheio. Exclua projetos antigos ou use “Salvar projeto” para exportar um arquivo.':err.message}`)}};
-  $('#openLocalProject').onclick=()=>{const record=readLocalProjects().find(p=>p.id===selectedLocalProjectId);if(!record)return;try{const p=JSON.parse(record.payload);if(p.format!=='MirkonPixlWeb'||!Number.isInteger(p.width)||!Number.isInteger(p.height)||p.width<1||p.height<1||p.width>512||p.height>512||!Array.isArray(p.frames)||!p.frames.length)throw new Error('Os dados salvos não formam um projeto Mirkon Pixl válido.');const fallback=p.layers||[{name:'Camada 1',visible:true,opacity:1}],nextFrames=p.frames.map(f=>{const meta=(f.meta||fallback).map(l=>({name:String(l.name||'Camada'),visible:l.visible!==false,opacity:Math.max(0,Math.min(1,Number.isFinite(Number(l.opacity))?Number(l.opacity):1)),locked:!!l.locked}));if(!Array.isArray(f.layers)||f.layers.length!==meta.length)throw new Error('A estrutura de camadas do projeto está inconsistente.');return {meta,layers:f.layers.map(b64=>base64ToImage(b64,p.width,p.height))}});if(!confirmUnsavedChanges('abrir outro projeto'))return;storeActive();frames=nextFrames;activeFrame=activeLayer=0;layers=frames[0].meta;canvas.width=composite.width=p.width;canvas.height=composite.height=p.height;ctx.putImageData(activeImage(),0,0);$('#widthInput').value=p.width;$('#heightInput').value=p.height;$('#fps').value=p.fps||8;$('#primaryColor').value=p.primaryColor||'#a7f36b';$('#secondaryColor').value=p.secondaryColor||'#17191d';$('#docName').textContent=record.name;undo=[];redo=[];selection=null;drawSelection();setZoom(Math.min(12,Math.max(2,Math.floor(480/Math.max(p.width,p.height)))));renderLayers();renderComposite();renderFrames();currentLocalProjectId=record.id;markProjectSaved();$('#localProjectsDialog').close()}catch(err){alert(`Não foi possível abrir o projeto salvo: ${err.message}`)}};
+  $('#openLocalProject').onclick=()=>{const record=readLocalProjects().find(p=>p.id===selectedLocalProjectId);if(!record)return;try{const p=JSON.parse(record.payload);if(p.format!=='MirkonPixlWeb'||!Number.isInteger(p.width)||!Number.isInteger(p.height)||p.width<1||p.height<1||p.width>512||p.height>512||!Array.isArray(p.frames)||!p.frames.length)throw new Error('Os dados salvos não formam um projeto Mirkon Pixl válido.');const fallback=p.layers||[{name:'Camada 1',visible:true,opacity:1}],nextFrames=p.frames.map(f=>{const meta=(f.meta||fallback).map(l=>({name:String(l.name||'Camada'),visible:l.visible!==false,opacity:Math.max(0,Math.min(1,Number.isFinite(Number(l.opacity))?Number(l.opacity):1)),locked:!!l.locked}));if(!Array.isArray(f.layers)||f.layers.length!==meta.length)throw new Error('A estrutura de camadas do projeto está inconsistente.');return {meta,layers:f.layers.map(b64=>base64ToImage(b64,p.width,p.height)),skeleton:copyPose(f.skeleton)}});if(!confirmUnsavedChanges('abrir outro projeto'))return;storeActive();frames=nextFrames;activeFrame=activeLayer=0;layers=frames[0].meta;canvas.width=composite.width=p.width;canvas.height=composite.height=p.height;ctx.putImageData(activeImage(),0,0);$('#widthInput').value=p.width;$('#heightInput').value=p.height;$('#fps').value=p.fps||8;$('#primaryColor').value=p.primaryColor||'#a7f36b';$('#secondaryColor').value=p.secondaryColor||'#17191d';$('#docName').textContent=record.name;undo=[];redo=[];selection=null;drawSelection();setZoom(Math.min(12,Math.max(2,Math.floor(480/Math.max(p.width,p.height)))));renderLayers();renderComposite();renderFrames();currentLocalProjectId=record.id;markProjectSaved();$('#localProjectsDialog').close()}catch(err){alert(`Não foi possível abrir o projeto salvo: ${err.message}`)}};
+  $('#duplicateLocalProject').onclick = () => {const record = readLocalProjects().find(p => p.id === selectedLocalProjectId);if (!record) return;const items = readLocalProjects();const typedName = $('#localProjectName').value.trim();const baseName = typedName && typedName.toLocaleLowerCase() !== record.name.toLocaleLowerCase()? typedName: record.name;const copyName = makeDuplicateProjectName(baseName, items);const copyRecord = {id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2),name: copyName,width: record.width,height: record.height,frames: record.frames,updatedAt: Date.now(),payload: record.payload,};try {writeLocalProjects([...items, copyRecord]);selectedLocalProjectId = copyRecord.id;$('#localProjectName').value = copyName;updateLocalProjectList();$('#localProjectsStatus').textContent = `Cópia criada como “${copyName}”.`;} catch (err) {$('#localProjectsStatus').textContent = 'Não foi possível duplicar. O armazenamento local pode estar cheio.';alert(`Falha ao duplicar no navegador: ${err.name === 'QuotaExceededError' ? 'o armazenamento local está cheio. Exclua projetos antigos ou use “Salvar projeto” para exportar um arquivo.' : err.message}`);}};
   $('#renameLocalProject').onclick=()=>{const record=readLocalProjects().find(p=>p.id===selectedLocalProjectId),name=$('#localProjectName').value.trim();if(!record)return;if(!name){$('#localProjectsStatus').textContent='Digite um nome para o projeto.';return}if(readLocalProjects().some(p=>p.id!==record.id&&p.name.toLocaleLowerCase()===name.toLocaleLowerCase())){$('#localProjectsStatus').textContent='Já existe um projeto com esse nome.';return}const items=readLocalProjects(),target=items.find(p=>p.id===record.id);target.name=name;target.updatedAt=Date.now();writeLocalProjects(items);if(currentLocalProjectId===record.id)$('#docName').textContent=name;updateLocalProjectList();$('#localProjectName').value=name;$('#localProjectsStatus').textContent='Projeto renomeado.'};
   $('#deleteLocalProject').onclick=()=>{const record=readLocalProjects().find(p=>p.id===selectedLocalProjectId);if(!record||!confirm(`Excluir permanentemente o projeto salvo “${record.name}”?`))return;writeLocalProjects(readLocalProjects().filter(p=>p.id!==record.id));if(currentLocalProjectId===record.id){currentLocalProjectId=null;$('#docName').textContent='Sem título'}selectedLocalProjectId=null;$('#localProjectName').value='';updateLocalProjectList()};  function imageToBase64(image){let binary='';for(let i=0;i<image.data.length;i+=32768)binary+=String.fromCharCode(...image.data.subarray(i,i+32768));return btoa(binary)}
   function base64ToImage(value,w,h){const binary=atob(value);if(binary.length!==w*h*4)throw new Error('Dados de camada inválidos.');const data=new Uint8ClampedArray(binary.length);for(let i=0;i<binary.length;i++)data[i]=binary.charCodeAt(i);return new ImageData(data,w,h)}
@@ -397,7 +399,7 @@
       if (!Array.isArray(f.layers) || f.layers.length !== meta.length) {
         throw new Error('A estrutura de camadas do projeto está inconsistente.');
       }
-      return { meta, layers: f.layers.map(b64 => base64ToImage(b64, p.width, p.height)) };
+      return { meta, layers: f.layers.map(b64 => base64ToImage(b64, p.width, p.height)), skeleton: copyPose(f.skeleton) };
     });
     if (!confirmUnsavedChanges('abrir outro projeto')) return;
     storeActive();
@@ -536,7 +538,18 @@
   const isEditable =
   ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) ||
   document.activeElement.isContentEditable;
-
+  if (!command && !e.altKey && !isEditable) {
+    if (e.key === '+' || e.code === 'NumpadAdd' || (key === '=' && e.shiftKey)) {
+      e.preventDefault();
+      adjustColorBrightness('primaryColor', 0.1);
+      return;
+    }
+    if (e.key === '-' || e.code === 'Minus' || e.code === 'NumpadSubtract') {
+      e.preventDefault();
+      adjustColorBrightness('primaryColor', -0.1);
+      return;
+    }
+  }
   // Ctrl + Enter (ou Cmd + Enter) para Play / Pause
   if (command && e.key === 'Enter') {
     e.preventDefault();
@@ -641,63 +654,191 @@
     ctx.putImageData(activeImage(),0,0);$('#widthInput').value=canvas.width;$('#heightInput').value=canvas.height;if(mode==='replace'){undo=[];redo=[]}selection=null;pendingSpriteSheet=null;renderLayers();renderComposite();renderFrames();if(mode==='replace')markProjectSaved();sheetDialog.close()};  updateColorSwatches();renderLayers();renderFrames();renderComposite();setZoom(8);markProjectSaved();
   ['#widthInput', '#heightInput'].forEach((selector) => {$(selector).addEventListener('keydown', (e) => {if (e.key === 'Enter') {event.preventDefault();$('#resizeBtn').click();}})});
 
-  
+    var skel = { show: false, edit: false, selected: null, drag: null }; // keep "var"
+
+  function copyPose(pose) { return (pose || []).map(j => ({ ...j })); }
+  function pose() { return frames[activeFrame].skeleton || []; }
+
+  function drawSkeleton(frame, live) {
+    if (!skel) return;
+    const svg = $('#skeletonLayer'), joints = frames[frame].skeleton || [];
+    svg.setAttribute('viewBox', `0 0 ${canvas.width} ${canvas.height}`);
+    svg.innerHTML = '';
+    if (!skel.show || !live) return;
+    const line = (a, b, color, size) => {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      Object.entries({ x1: a.x + .5, y1: a.y + .5, x2: b.x + .5, y2: b.y + .5, stroke: color, 'stroke-width': size })
+        .forEach(([k, v]) => el.setAttribute(k, v));
+      svg.append(el);
+    };
+    joints.forEach(j => {
+      const parent = joints.find(p => p.id === j.parentId);
+      if (parent) line(parent, j, '#00c8ff', 2);
+    });
+    joints.forEach(j => line(j, j, skel.edit && j.id === skel.selected ? '#ffe600' : '#ff2bd6', 9));
+  }
+
+  function refreshSkeleton() {
+    $('#skelShow').classList.toggle('on', skel.show);
+    $('#skelEdit').classList.toggle('on', skel.edit);
+    if (skel.edit) clearCursorPreview();
+    drawSkeleton(activeFrame, playback === null);
+  }
+  function changePose(joints) {
+    pushStructureUndo();
+    frames[activeFrame].skeleton = joints;
+    skel.show = true;
+    refreshSkeleton();
+  }
+
+  function personPose() {
+    // [id, parent, x, y] as parts of the canvas size
+    return [
+      [1, null, .50, .55], [2, 1, .50, .33], [3, 2, .50, .17],
+      [4, 2, .38, .36], [5, 4, .30, .47], [6, 5, .26, .58],
+      [7, 2, .62, .36], [8, 7, .70, .47], [9, 8, .74, .58],
+      [10, 1, .42, .73], [11, 10, .40, .91],
+      [12, 1, .58, .73], [13, 12, .60, .91]
+    ].map(([id, parentId, x, y]) => ({
+      id, parentId, x: Math.round(x * (canvas.width - 1)), y: Math.round(y * (canvas.height - 1))
+    }));
+  }
+
+  // a joint plus everything hanging from it
+  function family(joints, id) {
+    const ids = new Set([id]);
+    let size = 0;
+    while (size !== ids.size) {
+      size = ids.size;
+      joints.forEach(j => { if (ids.has(j.parentId)) ids.add(j.id); });
+    }
+    return ids;
+  }
+
+  $('#skelShow').onclick = () => { skel.show = !skel.show; if (!skel.show) skel.edit = false; refreshSkeleton(); };
+  $('#skelEdit').onclick = () => { skel.edit = !skel.edit; if (skel.edit) skel.show = true; refreshSkeleton(); };
+  $('#skelPerson').onclick = () => {
+    if (pose().length && !confirm('Substituir o esqueleto deste quadro?')) return;
+    skel.edit = true;
+    changePose(personPose());
+  };
+  $('#skelCopy').onclick = () => {
+    const previous = frames[activeFrame - 1]?.skeleton;
+    if (!previous?.length) return alert('O quadro anterior não tem esqueleto.');
+    if (pose().length && !confirm('Substituir o esqueleto deste quadro?')) return;
+    changePose(copyPose(previous));
+  };
+  $('#skelDelete').onclick = () => {
+    const target = pose().find(j => j.id === skel.selected);
+    if (!target) return alert('Selecione um ponto no modo "Editar pose".');
+    changePose(pose().filter(j => j !== target).map(j => ({ ...j, parentId: j.parentId === target.id ? target.parentId : j.parentId })));
+    skel.selected = null;
+    refreshSkeleton();
+  };
+  $('#skelClear').onclick = () => { if (pose().length && confirm('Apagar o esqueleto deste quadro?')) changePose([]); };
+
+  canvas.addEventListener('pointerdown', e => {
+    if (!skel.edit || e.button === 1 || spaceDown || playback !== null) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (e.button !== 0) return;
+    const p = point(e), joints = pose();
+    const reach = Math.max(.5, 8 / zoom);
+    const hit = [...joints].reverse().find(j => Math.hypot(j.x - p.x, j.y - p.y) <= reach);
+    if (e.shiftKey && !hit) {
+      const id = Math.max(0, ...joints.map(j => j.id)) + 1;
+      const parentId = joints.some(j => j.id === skel.selected) ? skel.selected : null;
+      skel.selected = id;
+      changePose([...copyPose(joints), { id, parentId, x: p.x, y: p.y }]);
+      return;
+    }
+    skel.selected = hit?.id ?? null;
+    if (hit) {
+      canvas.setPointerCapture(e.pointerId);
+      skel.drag = { start: p, original: copyPose(joints), ids: family(joints, hit.id), moved: false };
+    }
+    refreshSkeleton();
+  }, true);
+
+  canvas.addEventListener('pointermove', e => {
+    if (!skel.edit || panning) return;
+    e.stopImmediatePropagation();
+    const drag = skel.drag;
+    if (!drag) return;
+    const p = point(e), dx = p.x - drag.start.x, dy = p.y - drag.start.y;
+    if (!drag.moved) {
+      if (!dx && !dy) return;
+      pushStructureUndo();
+      drag.moved = true;
+    }
+    frames[activeFrame].skeleton = drag.original.map(j => drag.ids.has(j.id) ? { ...j, x: j.x + dx, y: j.y + dy } : { ...j });
+    refreshSkeleton();
+  }, true);
+
+  canvas.addEventListener('pointerup', e => {
+    if (!skel.edit || panning) return;
+    e.stopImmediatePropagation();
+    skel.drag = null;
+  }, true);
+  canvas.addEventListener('pointercancel', () => { skel.drag = null; });
   // ==================================================================================
   // BIG BOX ENDING
 })();
 
 
 const shortcutGroups = [
-{
-  title: 'Ferramentas',
-  items: [
-    { keys: ['P'], label: 'Lápis' },
-    { keys: ['E'], label: 'Borracha' },
-    { keys: ['B'], label: 'Preencher (Balde)' },
-    { keys: ['Shift', 'B'], label: 'Preenchimento inteligente' },
-    { keys: ['L'], label: 'Linha' },
-    { keys: ['R'], label: 'Retângulo' },
-    { keys: ['C'], label: 'Círculo' },
-    { keys: ['G'], label: 'Conta-gotas' },
-    { keys: ['S'], label: 'Seleção' },
-    { keys: ['M'], label: 'Mover' },
-    { keys: ['W'], label: 'Varinha mágica' },
-    { keys: ['Shift'], label: 'Faz formas perfeitas (quadrado, círculo, linha reta)' },
-  ],
-},
-{
-  title: 'Navegação, Quadros e Camadas',
-  items: [
-    { keys: ['←', '→'], label: 'Quadros anterior / seguinte' },
-    { keys: ['↑', '↓'], label: 'Camada anterior / seguinte' },
-    { keys: ['O'], label: 'Ativar / desativar Onion Skin' },
-    { keys: [','], label: 'Onion Skin: quadro anterior' },
-    { keys: ['.'], label: 'Onion Skin: quadro seguinte' },
-    { keys: ['Ctrl', 'Enter'], label: 'Reproduzir / Pausar animação' },
-    { keys: ['Space', '+', 'Arrastar'], label: 'Mover visualização (Pan)' },
-  ],
-},
-{
-  title: 'Edição e Projeto',
-  items: [
-    { keys: ['Ctrl', 'Z'], label: 'Desfazer' },
-    { keys: ['Ctrl', 'Y'], label: 'Refazer' },
-    { keys: ['Ctrl', 'C'], label: 'Copiar seleção' },
-    { keys: ['Ctrl', 'X'], label: 'Recortar seleção' },
-    { keys: ['Ctrl', 'V'], label: 'Colar seleção' },
-    { keys: ['Ctrl', 'S'], label: 'Salvar projeto' },
-    { keys: ['Delete'], label: 'Apagar área selecionada' },
-    { keys: ['Esc'], label: 'Cancelar seleção' },
-    { keys: ['?'], label: 'Abrir este menu de atalhos' },
-  ],
-},
-{
-  title: 'Cores e Paleta',
-  items: [
-    { keys: ['X'], label: 'Trocar cor primária e secundária' },
-    { keys: ['1', '–', '9'], label: 'Selecionar cor da paleta' },
-  ],
-},
+  {
+    title: 'Ferramentas',
+    items: [
+      { keys: ['P'], label: 'Lápis' },
+      { keys: ['E'], label: 'Borracha' },
+      { keys: ['B'], label: 'Preencher (Balde)' },
+      { keys: ['Shift', 'B'], label: 'Preenchimento inteligente' },
+      { keys: ['L'], label: 'Linha' },
+      { keys: ['R'], label: 'Retângulo' },
+      { keys: ['C'], label: 'Círculo' },
+      { keys: ['G'], label: 'Conta-gotas' },
+      { keys: ['S'], label: 'Seleção' },
+      { keys: ['M'], label: 'Mover' },
+      { keys: ['W'], label: 'Varinha mágica' },
+      { keys: ['Shift'], label: 'Faz formas perfeitas (quadrado, círculo, linha reta)' },
+    ],
+  },
+  {
+    title: 'Navegação, Quadros e Camadas',
+    items: [
+      { keys: ['←', '→'], label: 'Quadros anterior / seguinte' },
+      { keys: ['↑', '↓'], label: 'Camada anterior / seguinte' },
+      { keys: ['O'], label: 'Ativar / desativar Onion Skin' },
+      { keys: [','], label: 'Onion Skin: quadro anterior' },
+      { keys: ['.'], label: 'Onion Skin: quadro seguinte' },
+      { keys: ['Ctrl', 'Enter'], label: 'Reproduzir / Pausar animação' },
+      { keys: ['Space', '+', 'Arrastar'], label: 'Mover visualização (Pan)' },
+    ],
+  },
+  {
+    title: 'Edição e Projeto',
+    items: [
+      { keys: ['Ctrl', 'Z'], label: 'Desfazer' },
+      { keys: ['Ctrl', 'Y'], label: 'Refazer' },
+      { keys: ['Ctrl', 'C'], label: 'Copiar seleção' },
+      { keys: ['Ctrl', 'X'], label: 'Recortar seleção' },
+      { keys: ['Ctrl', 'V'], label: 'Colar seleção' },
+      { keys: ['Ctrl', 'S'], label: 'Salvar projeto' },
+      { keys: ['Delete'], label: 'Apagar área selecionada' },
+      { keys: ['Esc'], label: 'Cancelar seleção' },
+      { keys: ['?'], label: 'Abrir este menu de atalhos' },
+    ],
+  },
+  {
+    title: 'Cores e Paleta',
+    items: [
+      { keys: ['X'], label: 'Trocar cor primária e secundária' },
+      { keys: ['+'], label: 'Clarear cor principal' },
+      { keys: ['-'], label: 'Escurecer cor principal' },
+      { keys: ['1', '–', '9'], label: 'Selecionar cor da paleta' },
+    ],
+  },
 ];
 
 function renderShortcutsMenu() {

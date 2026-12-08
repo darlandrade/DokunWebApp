@@ -376,6 +376,7 @@
 					<div id="gridPattern" aria-hidden="true"></div>
 					<canvas id="gridOverlay" width="32" height="32" aria-hidden="true"></canvas>
 					<canvas id="cursorPreview" width="32" height="32" aria-hidden="true"></canvas>
+					<svg id="skeletonLayer" aria-hidden="true" preserveAspectRatio="none"></svg>
 					<div id="selectionOutline" hidden></div>
 					<svg id="selectionMaskOutline" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 32 32"><path></path></svg>
 				</div>
@@ -609,6 +610,18 @@
 					</div>
 				</section>
 			</section>
+			<section class="panel">
+				<div class="panel-title"><div><span class="eyebrow">GUIA</span><h2>Esqueleto</h2></div></div>
+				<div class="skeleton-buttons">
+					<button type="button" class="quiet" id="skelShow">Mostrar</button>
+					<button type="button" class="quiet" id="skelEdit">Editar pose</button>
+					<button type="button" class="quiet" id="skelPerson">Boneco</button>
+					<button type="button" class="quiet" id="skelCopy">Copiar anterior</button>
+					<button type="button" class="quiet" id="skelDelete">Excluir ponto</button>
+					<button type="button" class="quiet" id="skelClear">Limpar</button>
+				</div>
+				<p class="skeleton-help">Editando: arraste um ponto. Shift + clique cria um ponto ligado ao selecionado.</p>
+			</section>
 			<div class="tip-card"><span>✦</span>
 				<p><b>Dica rápida</b>
 					<br>Use o scroll para aproximar a tela e desenhar com precisão.</p>
@@ -732,6 +745,7 @@
         <div class="local-project-actions">
           <button type="button" id="saveLocalProject" class="export" title="Salvar projeto no navegador">Salvar atual</button>
           <button type="button" id="openLocalProject" class="quiet" title="Abrir projeto salvo no navegador">Abrir</button>
+		  <button type="button" id="duplicateLocalProject" class="quiet" title="Duplicar projeto salvo">Duplicar</button>
           <button type="button" id="renameLocalProject" class="quiet" title="Renomear projeto">Renomear</button>
           <button type="button" id="deleteLocalProject" class="quiet" title="Excluir projeto">Excluir</button>
         </div>

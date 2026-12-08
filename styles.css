@@ -21,6 +21,12 @@
 
 .swatches .color-main,.swatches .color-secondary{background:var(--swatch-color,#17191d)!important}
 
+#skeletonLayer{position:absolute;inset:0;width:100%;height:100%;z-index:10;pointer-events:none;overflow:visible}
+#skeletonLayer line{vector-effect:non-scaling-stroke;stroke-linecap:round}
+.skeleton-buttons{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.skeleton-buttons button{font-size:10px}
+.skeleton-buttons button.on{border-color:var(--green);color:var(--green)}
+.skeleton-help{font-size:10px;color:var(--muted)}
 .timeline-actions .fps-control{display:flex;align-items:center;gap:6px;white-space:nowrap}.timeline-actions input[type=range]{width:82px;padding:0;margin:0;accent-color:var(--green);background:transparent}.timeline-actions output#fpsValue{min-width:15px;text-align:right;font:10px 'DM Mono',monospace;color:#d0d2d8}
  .sheet-dialog{width:min(420px,calc(100vw - 32px));border:1px solid var(--line,#343941);border-radius:14px;background:var(--panel,#202328);color:var(--text,#f4f0df);padding:22px;box-shadow:0 24px 80px #0009}.sheet-dialog::backdrop{background:#090a0dcc;backdrop-filter:blur(3px)}.sheet-dialog h2{margin:0 0 8px;font-size:18px}.sheet-dialog p{color:var(--muted,#a3a6ad);font-size:13px}.sheet-fields{display:flex;align-items:end;gap:12px;margin:20px 0}.sheet-fields label{display:grid;gap:6px;flex:1;font-size:12px;color:var(--muted,#a3a6ad)}.sheet-fields input{width:100%;box-sizing:border-box;padding:9px;border:1px solid var(--line,#343941);border-radius:7px;background:#17191d;color:var(--text,#f4f0df);font:inherit}.sheet-empty-option{display:flex;align-items:center;gap:8px;color:var(--text,#e8e9ed);font-size:12px}.sheet-empty-option input{accent-color:var(--green)}.sheet-count{min-height:18px}.sheet-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}
 .tool svg,.context-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.context-icon{display:flex;align-items:center}.context-icon svg{width:17px;height:17px}

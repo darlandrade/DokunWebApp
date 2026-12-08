@@ -1,10 +1,10 @@
-# Ver.: 0.5.3
+# Ver.: 0.5.6
 
 ## ======================
 
 ### Para fazer
 
-* Criar um "Guid-only" esqueleto para auxiliar em animações
+* Apromorar esqueleto guia
 
 
 
@@ -51,6 +51,7 @@
 * 0.5.4 - Ao abrir SpriteSheet, frames podem ser adicionados aos frames atuais.
 * 0.5.5 - Adicionado uma verificação F5 para não perder trabalho.
 * 0.5.6 - Alterado opção de formas preenchidas e outline, agora tem dois botões Toggle que alternam.
+* 0.6.0 - Criado esqueleto guia
 
 ## ======================
 
@@ -66,53 +67,28 @@ Clear / Fill / Crop Canvas Actions
 
 Clear (Limpar camada): Clears only activeLayer on activeFrame (pushing pushUndo() first so Ctrl+Z works), rather than wiping all layers or the whole frame.
 
-
-
-Fill (Preencher camada): Fills the active layer (respecting any active selection) with #primaryColor—handy for making solid backgrounds quickly.
-
-
-
 Crop (Cortar transparência / Trim): Finds the bounding box of non-transparent pixels across frames/layers and resizes the canvas to fit just the artwork, which saves a lot of manual math when sprites end up off-center.
 
 Per-Frame Duration / Delay
 
-
-
 Right now, playback and GIF export both read from a single global #fps slider (1–60 FPS), and gifBytes() converts currentFps() into a single delay value for every frame (Math.max(1, Math.round(100 / fps))).
 
-
-
 Why per-frame duration matters in sprite animation:
-
-
 
 Pauses and impacts: A walk cycle or attack animation often looks much better if an idle/anticipation frame holds for 200–400 ms while fast motion frames last 60–100 ms.
 
 
-
-GIF export fidelity: The GIF format natively supports a per-frame graphic control delay (delay in hundredths of a second), so storing a duration or delay multiplier per frame lets both the timeline player and .gif export honor holds without needing extra blank duplicate frames.
-
-
-
-A simple way to start is giving each frame an optional durationMs (or frame multiplier like 1×, 2×, 3× of the base FPS interval), defaulting to normal speed when unset so existing .dukonpixl files stay compatible.
-
-
-
 Project format compatibility (version: 2): Whenever you add new fields to .dukonpixl or localStorage projects (like per-frame duration or shared layer settings), keep sensible defaults when loading older saves so existing files never break.
 
-
-
 Unsaved changes guard: Before opening another local/file project or importing a sprite sheet/image in replace mode, a quick check or undo safety net prevents accidental work loss.
-
-
 
 Pointer \& modal edge cases: Make sure any modal or popover you add closes cleanly on Escape and backdrop click, and doesn't leave spaceDown, panning, or strokeErase stuck if focus shifts mid-drag.
 
 # =================
 Why a "Guide-Only" Skeleton Works So Well
-Zero pixel degradation: Because it doesn't rotate or stretch ImageData, you don't get jaggies, blur, or anti-aliasing artifacts on small sprites.
+Zero pixel degradation: Because it doesn't rotate or stretch ImageData, we don't get jaggies, blur, or anti-aliasing artifacts on small sprites.
 
-Fits your existing canvas layer stack: You can draw it on a dedicated overlay/guide layer or canvas (similar to how gridOverlay and onion skin sit over/under the active layer) without polluting exported PNGs, GIFs, or sprite sheets.
+Fits the existing canvas layer stack: You can draw it on a dedicated overlay/guide layer or canvas (similar to how gridOverlay and onion skin sit over/under the active layer) without polluting exported PNGs, sprite sheets.
 
 Great with Onion Skin: Positioning a joint/bone guide on Frame 2 while seeing Frame 1's onion skin gives you a clear target silhouette to draw around by hand.
 
