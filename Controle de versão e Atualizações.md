@@ -1,17 +1,13 @@
-# Ver.: 0.5.6
+# Ver.: 0.6.5
 
 ## ======================
 
 ### Para fazer
 
-* Apromorar esqueleto guia
-
+* Aprimorar esqueleto guia
 
 
 ### Bugs
-
-* 
-
 
 
 ### Feito
@@ -52,6 +48,11 @@
 * 0.5.5 - Adicionado uma verificação F5 para não perder trabalho.
 * 0.5.6 - Alterado opção de formas preenchidas e outline, agora tem dois botões Toggle que alternam.
 * 0.6.0 - Criado esqueleto guia
+* 0.6.1 - Adicionado tamanhos pré-definidos de canvas (32x32, 64x64) para importação de spritesheets
+* 0.6.2 - Ao soltar uma imagem no app ele pergunta se é  Imagem / Sprite Sheet e abre o menu correspondente
+* 0.6.3 - Adicionado posicição da ferramenta esquelo para junto das ferramentas, agora abre como menu
+* 0.6.4 - Pontos (juntas) do esqueleto agora podem ser removida com Shift + B. Direito
+* 0.6.5 - Adicionado aba "Outros" nas configurações com controle para máximo de frames configurável. Salva em LocalStorage.
 
 ## ======================
 

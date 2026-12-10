@@ -624,6 +624,7 @@
   function hasVisiblePixels(data){for(let a=3;a<data.length;a+=4)if(data[a])return true;return false}
   function drawSheetPreview(rects,fw,fh){const image=pendingSpriteSheet?.image;if(!image)return;const scale=Math.min(1,620/image.naturalWidth,280/image.naturalHeight),w=Math.max(1,Math.round(image.naturalWidth*scale)),h=Math.max(1,Math.round(image.naturalHeight*scale));sheetPreview.width=w;sheetPreview.height=h;const p=sheetPreview.getContext('2d');p.clearRect(0,0,w,h);p.imageSmoothingEnabled=false;p.drawImage(image,0,0,w,h);p.lineWidth=1;p.strokeStyle='#a7f36b';for(const r of rects.slice(0,300)){const x=r.x*w/image.naturalWidth,y=r.y*h/image.naturalHeight,rw=r.width*w/image.naturalWidth,rh=r.height*h/image.naturalHeight;p.strokeRect(Math.round(x)+.5,Math.round(y)+.5,Math.max(1,Math.round(rw)-1),Math.max(1,Math.round(rh)-1))}if(rects.length>300){p.fillStyle='rgba(17,19,22,.78)';p.fillRect(0,0,w,24);p.fillStyle='#fff';p.font='12px sans-serif';p.fillText('Prévia limitada aos primeiros 300 recortes',8,16)}}
   function updateSheetCount(){if(!pendingSpriteSheet)return;const fw=+sheetW.value,fh=+sheetH.value,gapX=+sheetGapX.value,gapY=+sheetGapY.value,skip=$('#skipEmptyFrames').checked,mode=document.querySelector('input[name="sheetDestination"]:checked').value,valid=[fw,fh,gapX,gapY].every(Number.isInteger)&&fw>0&&fh>0&&gapX>=0&&gapY>=0,rects=valid?getSheetRects(fw,fh,gapX,gapY):[];drawSheetPreview(rects,fw,fh);const total=rects.length;let empty=0;if(total&&total<=300&&skip&&fw<=512&&fh<=512){const scratch=document.createElement('canvas');scratch.width=fw;scratch.height=fh;const sc=scratch.getContext('2d',{willReadFrequently:true});for(const r of rects){sc.clearRect(0,0,fw,fh);sc.drawImage(pendingSpriteSheet.image,r.x,r.y,fw,fh,0,0,fw,fh);if(!hasVisiblePixels(sc.getImageData(0,0,fw,fh).data))empty++}}const count=total-empty,stepX=fw+gapX,stepY=fh+gapY,cols=stepX>0?Math.floor((pendingSpriteSheet.width+gapX)/stepX):0,rows=stepY>0?Math.floor((pendingSpriteSheet.height+gapY)/stepY):0,usedW=cols?((cols-1)*stepX+fw):0,usedH=rows?((rows-1)*stepY+fh):0,startInput=$('#sheetStartFrame'),destinationInfo=$('#sheetDestinationInfo'),start=Math.floor(+startInput.value),oversized=mode!=='replace'&&(fw>canvas.width||fh>canvas.height),insertValid=mode==='replace'||(Number.isInteger(start)&&start>=1&&start<=(mode==='merge'?frames.length:frames.length+1));startInput.disabled=mode==='replace';startInput.max=frames.length+1;$('#sheetSizeOptions').hidden=!oversized;destinationInfo.textContent=mode==='replace'?'Os frames atuais serão substituídos.':mode==='merge'&&!oversized?`Os ${count} quadro(s) serão colocados na camada atual, a partir do frame ${start||1}. Se faltarem frames, novos serão criados.`:oversized?`Os recortes (${fw} × ${fh} px) são maiores que o canvas atual (${canvas.width} × ${canvas.height} px). Escolha expandir ou cortar.`:`Os ${count} quadro(s) serão inseridos a partir do frame ${start||1}; use ${frames.length+1} para adicionar ao final. Recortes menores serão alinhados ao canto superior esquerdo e completados com transparência.`;$('#sheetCountInfo').textContent=total?`${cols} colunas × ${rows} linhas: ${count} quadro(s) incluído(s)${skip?`, ${empty} vazio(s) ignorado(s)`:''}.${pendingSpriteSheet.width>usedW||pendingSpriteSheet.height>usedH?' Sobras nas bordas serão ignoradas.':''}${total>300?' O limite é 300 recortes por importação.':''}`:'Informe dimensões e espaçamentos válidos para os quadros.';$('#sheetImportBtn').disabled=!count||fw>512||fh>512||total>300||!insertValid}
+  $$('[data-sheet-size]').forEach(button => button.addEventListener('click', () => {const [w, h] = button.dataset.sheetSize.split(',').map(Number);sheetW.value = w;sheetH.value = h;updateSheetCount();}));
   $('#openSheetBtn').onclick=()=>$('#sheetInput').click();
   $('#sheetInput').onchange=e=>{const file=e.target.files[0];if(!file)return;const img=new Image();img.onload=()=>{pendingSpriteSheet={image:img,width:img.naturalWidth,height:img.naturalHeight,name:file.name};$('#sheetSizeInfo').textContent=`Imagem: ${img.naturalWidth} × ${img.naturalHeight} px`;sheetW.value=Math.min(32,img.naturalWidth);sheetH.value=Math.min(32,img.naturalHeight);sheetGapX.value=sheetGapY.value=0;$('#sheetStartFrame').value=frames.length+1;document.querySelector('input[name="sheetDestination"][value="insert"]').checked=true;updateSheetCount();sheetDialog.showModal();URL.revokeObjectURL(img.src)};img.onerror=()=>alert('Não foi possível abrir esta imagem.');img.src=URL.createObjectURL(file);e.target.value=''};
   [sheetW,sheetH,sheetGapX,sheetGapY,$('#sheetStartFrame')].forEach(input=>input.addEventListener('input',updateSheetCount));$('#skipEmptyFrames').addEventListener('change',updateSheetCount);document.querySelectorAll('input[name="sheetDestination"]').forEach(input=>input.addEventListener('change',updateSheetCount));
@@ -741,10 +742,17 @@
     if (!skel.edit || e.button === 1 || spaceDown || playback !== null) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    if (e.button !== 0) return;
+    strokeErase = false; // the right click must not leave eraser mode on
+    if (e.button !== 0 && e.button !== 2) return;
     const p = point(e), joints = pose();
     const reach = Math.max(.5, 8 / zoom);
     const hit = [...joints].reverse().find(j => Math.hypot(j.x - p.x, j.y - p.y) <= reach);
+    if (e.button === 2) {
+      if (!e.shiftKey || !hit) return;
+      if (skel.selected === hit.id) skel.selected = null;
+      changePose(joints.filter(j => j !== hit).map(j => ({ ...j, parentId: j.parentId === hit.id ? hit.parentId : j.parentId })));
+      return;
+    }
     if (e.shiftKey && !hit) {
       const id = Math.max(0, ...joints.map(j => j.id)) + 1;
       const parentId = joints.some(j => j.id === skel.selected) ? skel.selected : null;
@@ -781,6 +789,69 @@
     skel.drag = null;
   }, true);
   canvas.addEventListener('pointercancel', () => { skel.drag = null; });
+
+  const skeletonControl = document.querySelector('.skeleton-control');
+  const skeletonMenuBtn = document.getElementById('skeletonMenuBtn');
+  const skeletonMenu = document.querySelector('.skeleton-menu');
+
+  function positionSkeletonMenu() {
+    if (!skeletonMenuBtn || !skeletonMenu) return;
+    const rect = skeletonMenuBtn.getBoundingClientRect();
+    skeletonMenu.style.left = `${Math.round(rect.right + 8)}px`;
+    skeletonMenu.style.top = `${Math.round(rect.top)}px`;
+  }
+
+  skeletonControl?.addEventListener('mouseenter', positionSkeletonMenu);
+  skeletonControl?.addEventListener('focusin', positionSkeletonMenu);
+  //==================================== DROP FILE ====================================
+  let droppedFile = null;
+  const dropDialog = $('#dropChoiceDialog');
+
+  function sendFileTo(inputSelector, file) {
+    const input = $(inputSelector), transfer = new DataTransfer();
+    transfer.items.add(file);
+    input.files = transfer.files;
+    input.dispatchEvent(new Event('change'));
+  }
+
+  const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
+  window.addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+  window.addEventListener('drop', e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    if (document.querySelector('dialog[open]')) return; // a menu is already open
+    const file = [...e.dataTransfer.files].find(f => /^image\//.test(f.type) || /\.(png|jpe?g|gif|bmp)$/i.test(f.name));
+    if (!file) return alert('Solte uma imagem PNG, JPG, GIF ou BMP.');
+    if (file.type === 'image/gif' || /\.gif$/i.test(file.name)) return sendFileTo('#fileInput', file);
+    droppedFile = file;
+    $('#dropChoiceName').textContent = file.name;
+    dropDialog.showModal();
+  });
+
+  function chooseDrop(inputSelector) {
+    const file = droppedFile;
+    droppedFile = null;
+    dropDialog.close();
+    if (file) sendFileTo(inputSelector, file);
+  }
+  $('#dropAsImage').onclick = () => chooseDrop('#fileInput');
+  $('#dropAsSheet').onclick = () => chooseDrop('#sheetInput');
+  $('#dropCancel').onclick = () => { droppedFile = null; dropDialog.close(); };
+  dropDialog.addEventListener('close', () => { droppedFile = null; });
+
+    $$('[data-settings-tab]').forEach(t => t.addEventListener('click', () => {
+    $('#settingsOtherPage').hidden = t.dataset.settingsTab !== 'other';
+  }));
+
+  function applyMaxFps() {
+    const max = Math.max(1, Math.min(60, Math.round(+$('#maxFps').value) || 60));
+    $('#fps').max = max;
+    if (+$('#fps').value > max) $('#fps').value = max;
+    refreshFps();
+    return max;
+  }
+  $('#maxFps').addEventListener('input', () => { if (+$('#maxFps').value >= 1) applyMaxFps(); });
+  $('#maxFps').addEventListener('change', () => { $('#maxFps').value = applyMaxFps(); });
   // ==================================================================================
   // BIG BOX ENDING
 })();

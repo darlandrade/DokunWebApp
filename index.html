@@ -5,11 +5,20 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="theme-color" content="#17191d">
+
+	<link rel="icon" type="image/png" sizes="32x32" href="img/icon.png">
+	<link rel="icon" type="image/png" href="img/icon.png">
+	<lin rel=""ap="apple-touch-icon" href="img/icon.png">
+
 	<title>Mirkon Pixl</title>
 	<link rel="stylesheet" href="styles.css"> </head>
 
 <body>
-	<header class="topbar"> <a class="brand" href="#" aria-label="Mirkon Pixl início"><span class="brand-mark">M</span><span>Mirkon<b>Pixl</b></span></a>
+	<header class="topbar"> 
+		<a class="brand" href="#" aria-label="Mirkon Pixl início">
+			<img class="brand-mark" src="img/icon.png" alt="" width="26" height="26">
+			<span>Mirkon<b>Pixl</b></span>
+		</a>
 		<div class="file-name"><span class="status-dot"></span><span id="docName">Sem título</span><span class="muted">· 32 × 32 px</span></div>
 		<div class="top-actions">
 			<button class="quiet" id="newBtn">
@@ -147,6 +156,32 @@
               <path fill="currentColor" stroke="none" d="M12 2.5l.8 2.2L15 5.5l-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8L12 2.5Zm7.5 6.5.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6.6-1.6ZM6.5 8l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5.5-1.4Z"/>
             </svg><span>Varinha</span>
           </button>
+
+		  <div class="skeleton-control">
+				<button type="button" id="skeletonMenuBtn" aria-label="Esqueleto">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<circle cx="12" cy="4.5" r="2"/>
+						<path d="M12 6.5v7.5M6.5 9.5l5.5-1 5.5 1M12 14l-3.5 6M12 14l3.5 6"/>
+						<circle cx="6.5" cy="9.5" r="1.1" fill="currentColor" stroke="none"/>
+						<circle cx="17.5" cy="9.5" r="1.1" fill="currentColor" stroke="none"/>
+						<circle cx="12" cy="14" r="1.1" fill="currentColor" stroke="none"/>
+						<circle cx="8.5" cy="20" r="1.1" fill="currentColor" stroke="none"/>
+						<circle cx="15.5" cy="20" r="1.1" fill="currentColor" stroke="none"/>
+					</svg>
+				</button>
+				<div class="skeleton-menu">
+					<span class="grid-menu-title">ESQUELETO</span>
+					<div class="skeleton-buttons">
+						<button type="button" id="skelShow">Mostrar</button>
+						<button type="button" id="skelEdit">Editar pose</button>
+						<button type="button" id="skelPerson">Boneco</button>
+						<button type="button" id="skelCopy">Copiar anterior</button>
+						<button type="button" id="skelDelete">Excluir ponto</button>
+						<button type="button" id="skelClear">Limpar</button>
+					</div>
+					<p class="skeleton-help">Editando: arraste um ponto. Shift + clique cria um ponto ligado ao selecionado. Shift + botão direito exclui o ponto.</p>
+				</div>
+			</div>
         </div>
 			</div>
 			<div class="brush-section">
@@ -254,55 +289,56 @@
 						</button>
 					</div>
 				</div>	
+				<span class="divider"></span>
 				<div class="view-controls"><span class="mirror-label">Simetria ao desenhar</span>
 					<button id="mirrorH" title="Espelhar cada ponto para o lado oposto (horizontal)" aria-label="Espelhamento horizontal">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 3v18" stroke-dasharray="2 2"/>
-              <path d="M8.5 9.5 5.5 12l3 2.5M5.5 12H10m5.5-2.5 3 2.5-3 2.5m3-2.5H14"/>
-            </svg>
-          </button>
-          <button id="mirrorV" title="Espelhar cada ponto para o lado oposto (vertical)" aria-label="Espelhamento vertical">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 12h18" stroke-dasharray="2 2"/>
-              <path d="M9.5 8.5 12 5.5l2.5 3M12 5.5V10m-2.5 5.5L12 18.5l2.5-3m-2.5 3V14"/>
-            </svg>
-          </button>
-          <button id="mirrorD" title="Espelhar cada ponto nos dois eixos" aria-label="Espelhamento nos dois eixos">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 3v18M3 12h18" stroke-dasharray="2 2"/>
-              <path d="M8.5 10.5 6.5 12l2 1.5M15.5 10.5l2 1.5-2 1.5M10.5 8.5 12 6.5l1.5 2M10.5 15.5l1.5 2 1.5-2"/>
-            </svg>
-          </button>
-          <button id="mirrorOff" title="Desligar simetria" aria-label="Desligar simetria">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 4v16" stroke-dasharray="2 2"/>
-              <path d="m5 5 14 14"/>
-            </svg>
-          </button><span class="divider"></span>
-					<button id="zoomOut" aria-label="Diminuir zoom">−</button><span id="zoomLabel">800%</span>
-					<button id="zoomIn" aria-label="Aumentar zoom">+</button><span class="divider"></span>
-					<div class="grid-control">
-            <button id="gridBtn" title="Alternar grade" aria-label="Alternar grade">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="3" y="3" width="18" height="18" rx="1.5"/>
-                <path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>
-              </svg>
-            </button>
-            <button id="alignCenterBtn" title="Centralizar conteúdo · Ctrl: todas as camadas · Shift: todos os quadros e camadas" aria-label="Centralizar conteúdo">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="4" y="4" width="16" height="16" rx="1"/>
-                <path d="M12 7v10M7 12h10"/>
-                <circle cx="12" cy="12" r="2"/>
-              </svg>
-            </button>
-            <button id="resetView" title="Centralizar tela" aria-label="Centralizar tela">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/>
-                <circle cx="12" cy="12" r="2.5"/>
-                <path d="M12 7v2M12 15v2M7 12h2M15 12h2"/>
-              </svg>
-            </button>
-          </div>
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M12 3v18" stroke-dasharray="2 2"/>
+						<path d="M8.5 9.5 5.5 12l3 2.5M5.5 12H10m5.5-2.5 3 2.5-3 2.5m3-2.5H14"/>
+						</svg>
+					</button>
+					<button id="mirrorV" title="Espelhar cada ponto para o lado oposto (vertical)" aria-label="Espelhamento vertical">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M3 12h18" stroke-dasharray="2 2"/>
+						<path d="M9.5 8.5 12 5.5l2.5 3M12 5.5V10m-2.5 5.5L12 18.5l2.5-3m-2.5 3V14"/>
+						</svg>
+					</button>
+					<button id="mirrorD" title="Espelhar cada ponto nos dois eixos" aria-label="Espelhamento nos dois eixos">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M12 3v18M3 12h18" stroke-dasharray="2 2"/>
+						<path d="M8.5 10.5 6.5 12l2 1.5M15.5 10.5l2 1.5-2 1.5M10.5 8.5 12 6.5l1.5 2M10.5 15.5l1.5 2 1.5-2"/>
+						</svg>
+					</button>
+					<button id="mirrorOff" title="Desligar simetria" aria-label="Desligar simetria">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M12 4v16" stroke-dasharray="2 2"/>
+						<path d="m5 5 14 14"/>
+						</svg>
+					</button><span class="divider"></span>
+								<button id="zoomOut" aria-label="Diminuir zoom">−</button><span id="zoomLabel">800%</span>
+								<button id="zoomIn" aria-label="Aumentar zoom">+</button><span class="divider"></span>
+								<div class="grid-control">
+						<button id="gridBtn" title="Alternar grade" aria-label="Alternar grade">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<rect x="3" y="3" width="18" height="18" rx="1.5"/>
+							<path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>
+						</svg>
+						</button>
+						<button id="alignCenterBtn" title="Centralizar conteúdo · Ctrl: todas as camadas · Shift: todos os quadros e camadas" aria-label="Centralizar conteúdo">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<rect x="4" y="4" width="16" height="16" rx="1"/>
+							<path d="M12 7v10M7 12h10"/>
+							<circle cx="12" cy="12" r="2"/>
+						</svg>
+						</button>
+						<button id="resetView" title="Centralizar tela" aria-label="Centralizar tela">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/>
+							<circle cx="12" cy="12" r="2.5"/>
+							<path d="M12 7v2M12 15v2M7 12h2M15 12h2"/>
+						</svg>
+						</button>
+					</div>
 					<div class="settings-control">
 						<button id="settingsBtn" title="Configurações" aria-label="Configurações" aria-expanded="false">
 							<svg viewBox="0 0 24 24" aria-hidden="true">
@@ -318,6 +354,7 @@
 								<button type="button" class="active" data-settings-tab="grid" role="tab" aria-selected="true">Grade</button>
 								<button type="button" data-settings-tab="tile" role="tab" aria-selected="false">Tile mode</button>
 								<button type="button" data-settings-tab="layers" role="tab" aria-selected="false">Camadas</button>
+								<button type="button" data-settings-tab="other" role="tab" aria-selected="false">Outros</button>
 							</nav>
 							<section class="settings-page" id="settingsGridPage">
 								<label class="settings-grid-toggle">
@@ -359,6 +396,12 @@
 									<input type="range" min="0" max="100" value="50" id="opacity">
 								</label>
 								<p>A camada ativa fica em 100%; o controle ajusta as demais.</p>
+							</section>
+							<section class="settings-page" id="settingsOtherPage" hidden>
+								<label class="max-fps-label">FPS máximo
+									<input id="maxFps" type="number" min="1" max="60" value="60">
+								</label>
+								<p>Limita até onde o controle de FPS da animação pode ir (1 a 60).</p>
 							</section>
 						</section>
 					</div>
@@ -467,6 +510,7 @@
       <input id="heightInput" type="number" value="32" min="1" max="512">
     </label>
   </div>
+
   <div class="size-presets" aria-label="Tamanhos rápidos">
     <button type="button" data-size="16,16">16×16</button>
     <button type="button" data-size="32,32">32×32</button>
@@ -609,19 +653,7 @@
 						<button type="button" class="export" id="applyColorShiftBtn">Aplicar</button>
 					</div>
 				</section>
-			</section>
-			<section class="panel">
-				<div class="panel-title"><div><span class="eyebrow">GUIA</span><h2>Esqueleto</h2></div></div>
-				<div class="skeleton-buttons">
-					<button type="button" class="quiet" id="skelShow">Mostrar</button>
-					<button type="button" class="quiet" id="skelEdit">Editar pose</button>
-					<button type="button" class="quiet" id="skelPerson">Boneco</button>
-					<button type="button" class="quiet" id="skelCopy">Copiar anterior</button>
-					<button type="button" class="quiet" id="skelDelete">Excluir ponto</button>
-					<button type="button" class="quiet" id="skelClear">Limpar</button>
-				</div>
-				<p class="skeleton-help">Editando: arraste um ponto. Shift + clique cria um ponto ligado ao selecionado.</p>
-			</section>
+			</section>			
 			<div class="tip-card"><span>✦</span>
 				<p><b>Dica rápida</b>
 					<br>Use o scroll para aproximar a tela e desenhar com precisão.</p>
@@ -639,6 +671,12 @@
 				<label>Altura do frame
 					<input id="sheetFrameH" type="number" min="1" value="32">
 				</label>
+			</div>
+			<div class="size-presets sheet-size-presets" aria-label="Tamanhos rápidos do frame">
+				<button type="button" data-sheet-size="16,16">16×16</button>
+				<button type="button" data-sheet-size="32,32">32×32</button>
+				<button type="button" data-sheet-size="64,64">64×64</button>
+				<button type="button" data-sheet-size="128,128">128×128</button>
 			</div>
 			<div class="sheet-fields sheet-spacing">
 				<label>Espaçamento X
@@ -688,9 +726,9 @@
 			<fieldset>
 				<legend>Destino da imagem</legend>
 				<label>
-					<input type="radio" name="imageImportMode" value="replace"> Começar um novo projeto (substituir)</label>
+					<input type="radio" name="imageImportMode" value="replace" checked> Começar um novo projeto (substituir)</label>
 				<label>
-					<input type="radio" name="imageImportMode" value="add" checked> Adicionar ao projeto atual</label>
+					<input type="radio" name="imageImportMode" value="add" > Adicionar ao projeto atual</label>
 			</fieldset>
 			<fieldset id="imageFrameOptions">
 				<legend>Adicionar em</legend>
@@ -760,6 +798,17 @@
 				<button type="button" id="closeShortcutsBtn" class="shortcuts-close" aria-label="Fechar">×</button>
 			</header>
 			<div id="shortcutsList" class="shortcuts-grid"></div>
+		</form>
+	</dialog>
+	<dialog id="dropChoiceDialog" class="sheet-dialog drop-choice-dialog">
+		<form>
+			<h2>O que é este arquivo?</h2>
+			<p id="dropChoiceName"></p>
+			<div class="sheet-dialog-actions">
+				<button type="button" id="dropCancel" class="quiet">Cancelar</button>
+				<button type="button" id="dropAsImage" class="quiet">Imagem</button>
+				<button type="button" id="dropAsSheet" class="export">Sprite sheet</button>
+			</div>
 		</form>
 	</dialog>
 	<script src="app.js"></script>
