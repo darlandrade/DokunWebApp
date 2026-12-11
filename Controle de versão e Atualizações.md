@@ -1,13 +1,15 @@
-# Ver.: 0.6.5
+# Ver.: 0.6.8
 
 ## ======================
 
 ### Para fazer
 
 * Aprimorar esqueleto guia
+* Salvar opacidade da máscara do tilemode no localstorage, salvar configurações da grade larguraxaltura e cor, opacidade das camadas inativas
+* Quando a checkbox estiver ativa, adicionar qualquer cor nova adicionada ao desenho, também na paleta, se essa cor sair do desenho, também remover da paleta.
 
 
-### Bugs
+### Possible Bugs
 
 
 ### Feito
@@ -53,6 +55,24 @@
 * 0.6.3 - Adicionado posicição da ferramenta esquelo para junto das ferramentas, agora abre como menu
 * 0.6.4 - Pontos (juntas) do esqueleto agora podem ser removida com Shift + B. Direito
 * 0.6.5 - Adicionado aba "Outros" nas configurações com controle para máximo de frames configurável. Salva em LocalStorage.
+* 0.6.6 - Quando Editar Pose estiver ativo, o botão do esqueleto fica em vermelho.
+* 0.6.7 - Usar wheel do mouse move os frames na horizontal
+* 0.6.8 - Agora podemos escolher se queremos adicionar automaticamente à paleta as cores da imagem
+
+### BUG FIXES
+* #newBtn agora abre um caminho relativo, abrindo uma nova Aba.
+* Link quebrado <lin rel=""ap="apple-touch-icon" href="img/icon.png"> trocado para <link rel="apple-touch-icon" href="img/icon.png">.
+* Duplicate / Conflicting Event Listeners (app.js):
+
+    .anchor-option click listeners are attached twice (once inside the IIFE around line 183 and again at the bottom of the file).
+
+    canvas has two pointerup listeners: one re-renders the cursor preview, and a second commits move/select/shape/stroke operations and calls storeActive()/renderComposite().
+
+    keydown has two separate document.addEventListener('keydown', ...) handlers (one for shortcuts/navigation and a second intercepting F5 / Ctrl+R / Cmd+R).
+* Redeclaration / Undeclared Variables in app.js:
+    var skel = ... is declared below renderComposite() (which already calls drawSkeleton(...)), relying on hoisting.
+
+    updateOnionDirectionButton() is called before its function declaration (hoisted as a function declaration, though split across lines).
 
 ## ======================
 

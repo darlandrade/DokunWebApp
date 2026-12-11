@@ -475,6 +475,9 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+#skeletonMenuBtn.editing,.skeleton-control:focus-within #skeletonMenuBtn.editing{color:#ff5a5a;border-color:#8a2f2f;background:#2e1a1a}
+
 .skeleton-menu {  display: none;  position: absolute;  top: calc(100% + 7px);  left: 0;  z-index: 50;  width: 236px;  padding: 12px;  background: var(--panel);  border: 1px solid #41444c;  border-radius: 8px;  box-shadow: 0 14px 36px #000b;  color: var(--text);}
 .skeleton-menu::before {  content: "";  position: absolute;  left: 0;  right: 0;  top: -9px;  height: 9px;}
 .skeleton-control:hover .skeleton-menu,.skeleton-control:focus-within .skeleton-menu {  display: block;}
@@ -511,4 +514,32 @@
   right: auto;
   width: 9px;
   height: auto;
+}
+
+.status-notice {
+  color: #ff7b7b;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-notice[hidden] {
+  display: none;
+}
+.palette-auto-sync {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 9px;
+  font-size: 10px;
+  color: #aeb2bc;
+  cursor: pointer;
+  user-select: none;
+}
+
+.palette-auto-sync input[type="checkbox"] {
+  accent-color: var(--green);
+  margin: 0;
+  cursor: pointer;
 }

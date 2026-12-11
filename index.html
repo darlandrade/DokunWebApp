@@ -8,7 +8,7 @@
 
 	<link rel="icon" type="image/png" sizes="32x32" href="img/icon.png">
 	<link rel="icon" type="image/png" href="img/icon.png">
-	<lin rel=""ap="apple-touch-icon" href="img/icon.png">
+	<link rel=""ap="apple-touch-icon" href="img/icon.png">
 
 	<title>Mirkon Pixl</title>
 	<link rel="stylesheet" href="styles.css"> </head>
@@ -21,7 +21,7 @@
 		</a>
 		<div class="file-name"><span class="status-dot"></span><span id="docName">Sem título</span><span class="muted">· 32 × 32 px</span></div>
 		<div class="top-actions">
-			<button class="quiet" id="newBtn">
+			<button class="quiet" id="newBtn" title="Novo projeto (abre um nova aba)" aria-label="Novo projeto (abre um nova aba)">
 				<svg width="32px" height="32px" viewBox="0 0 32 32">
 					<g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" sketch:type="MSPage">
 						<g id="Icon-Set" sketch:type="MSLayerGroup" transform="translate(-516.000000, -99.000000)" fill="#fff">
@@ -255,13 +255,18 @@
 					<button type="button" id="colorHexApply">Aplicar</button>
 				</div>
 			</div>
-			<div class="palette-tools">
-				<button id="addPaletteColor" title="Adicionar cor atual">＋ Cor</button>
-				<button id="importPaletteBtn">Importar</button>
-				<button id="exportPaletteBtn">Exportar</button>
-				<button id="clearPaletteBtn" title="Limpar paleta">Limpar</button>
-				<input id="paletteInput" type="file" accept=".gpl,.pal,.hex,.txt" hidden=""> </div>
-			<div class="palette" id="palette"></div>
+				<div class="palette-tools">
+					<button id="addPaletteColor" title="Adicionar cor atual">＋ Cor</button>
+					<button id="importPaletteBtn">Importar</button>
+					<button id="exportPaletteBtn">Exportar</button>
+					<button id="clearPaletteBtn" title="Limpar paleta">Limpar</button>
+					<input id="paletteInput" type="file" accept=".gpl,.pal,.hex,.txt" hidden=""> 
+				</div>
+					<label class="palette-auto-sync">
+						<input type="checkbox" id="autoPaletteFromArt">
+						Cores dos quadros e camadas
+					</label>
+				<div class="palette" id="palette"></div>
 			</div>
 			<div class="left-footer"> <span class="kbd">P</span> Lápis <span class="kbd">E</span> Borracha
 				<button type="button" id="shortcutsBtn" class="shortcuts-trigger" title="Ver atalhos de teclado" aria-label="Ver atalhos de teclado">?</button>
@@ -491,7 +496,12 @@
 				</div>
 				<div class="frames" id="frames"></div>
 			</section>
-			<footer class="statusbar"><span><i class="status-dot"></i> Pronto</span><span id="coords">x: — &nbsp; y: —</span><span>32 × 32 px</span></footer>
+			<footer class="statusbar">
+				<span><i class="status-dot"></i> Pronto</span>
+				<span id="coords">x: — &nbsp; y: —</span>
+				<span id="statusNotice" class="status-notice" hidden></span>
+				<span>32 × 32 px</span>
+			</footer>
 		</section>
 		<aside class="rightbar">
 <section class="panel">
