@@ -1,4 +1,4 @@
-# Ver.: 0.6.9
+# Update.: 0.6.9
 
 ## ======================
 
@@ -8,7 +8,11 @@
 * 0.6. Salvar opacidade da máscara do tilemode no localstorage, salvar configurações da grade larguraxaltura e cor, opacidade das camadas inativas
 
 * 0.6. Adicionar opção para selecionar frames que serão animados, animações com muitos frames é bom poder selecionar alguns ao invés de rodar todos.
+* 0.6. - Touch and phone support, with pinch to zoom.
+* 0.6. - A different time for each frame in animations.
 
+### Ideias
+* 0.7.0 - Touch and phone: one finger draws, two fingers move and zoom. The buttons also move around to fit a small screen.
 
 ### Possible Bugs
 
@@ -50,16 +54,31 @@
 * 0.5.4 - Ao abrir SpriteSheet, frames podem ser adicionados aos frames atuais.
 * 0.5.5 - Adicionado uma verificação F5 para não perder trabalho.
 * 0.5.6 - Alterado opção de formas preenchidas e outline, agora tem dois botões Toggle que alternam.
-* 0.6.0 - Criado esqueleto guia
-* 0.6.1 - Adicionado tamanhos pré-definidos de canvas (32x32, 64x64) para importação de spritesheets
-* 0.6.2 - Ao soltar uma imagem no app ele pergunta se é  Imagem / Sprite Sheet e abre o menu correspondente
-* 0.6.3 - Adicionado posicição da ferramenta esquelo para junto das ferramentas, agora abre como menu
-* 0.6.4 - Pontos (juntas) do esqueleto agora podem ser removida com Shift + B. Direito
+* 0.6.0 - Criado esqueleto guia.
+* 0.6.1 - Adicionado tamanhos pré-definidos de canvas (32x32, 64x64) para importação de spritesheets.
+* 0.6.2 - Ao soltar uma imagem no app ele pergunta se é  Imagem / Sprite Sheet e abre o menu correspondente.
+* 0.6.3 - Adicionado posicição da ferramenta esquelo para junto das ferramentas, agora abre como menu.
+* 0.6.4 - Pontos (juntas) do esqueleto agora podem ser removida com Shift + B. Direito.
 * 0.6.5 - Adicionado aba "Outros" nas configurações com controle para máximo de frames configurável. Salva em LocalStorage.
 * 0.6.6 - Quando Editar Pose estiver ativo, o botão do esqueleto fica em vermelho.
-* 0.6.7 - Usar wheel do mouse move os frames na horizontal
-* 0.6.8 - Agora podemos escolher se queremos adicionar automaticamente à paleta as cores da imagem
+* 0.6.7 - Usar wheel do mouse move os frames na horizontal.
+* 0.6.8 - Agora podemos escolher se queremos adicionar automaticamente à paleta as cores da imagem.
 * 0.6.9 - Quando a checkbox estiver ativa, adicionar qualquer cor nova adicionada ao desenho, também na paleta, se essa cor sair do desenho, também remover da paleta.
+* 0.6.10 - Botão direito agora também apaga usando as formas linhas, círculo e retângulo.
+* 0.6.11 - Gifs tinham um problema que quebravam ele, corrigido.
+* 0.6.12 - Antes era preciso colocar opcidade das layers em 100% para salvar imagens, agora ao salvar elas já salvam com todas as layers 100%.
+* 0.6.13 - Formas não apagavam com botão direito, agora apagam.
+* 0.6.14 - Agora conseguimos digitar a cor (HEX), antes só era possível selecionar.
+* 0.6.15 - GIF perguntam antes de abrir.
+* 0.6.16 - Projeto salvo em arquivo se lembra do esqueleto.
+* 0.6.17 - Fechar uma aba mostra um aviso se o trabalho não tiver sido salvo.
+* 0.6.18 - Ctrl+Z ao digitar em campos de texto não mais apagam o desenho.
+* 0.6.19 - Delete não apaga mais conteúdo "Travado" das camadas
+* 0.6.20 - Imagens muito grandes (acima de 512x512) são recusadas. Ainda podem ser importadas se escolher cortá-las.
+* 0.6.21 - Auto-Save: marque para fazer uma cópia automática, se navegador quebrar, trabalho fica salvo.
+* 0.6.22 - Tamanho do PNG pode ser salvo em tamanho maior (1x, 4x ou 8x). Escolha em Configurações > Outros
+* 0.6.23 - Mais uma opção para Redo Ctrl+Shift+Z
+
 
 ### BUG FIXES
 * #newBtn agora abre um caminho relativo, abrindo uma nova Aba.

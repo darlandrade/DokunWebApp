@@ -3,7 +3,7 @@
   const canvas = $('#canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
   canvas.addEventListener('pointerdown',e=>{if(e.button===2)strokeErase=true},true);
-  canvas.addEventListener('pointerup',()=>queueMicrotask(()=>{strokeErase=false}));
+  canvas.addEventListener('pointerup',()=>setTimeout(()=>{strokeErase=false}));
   const composite = $('#composite'), comp = composite.getContext('2d');
   const tilePreview=$('#tilePreview'),tileCtx=tilePreview.getContext('2d');
   const overlay = $('#overlay'), over = overlay.getContext('2d');
@@ -55,14 +55,15 @@
   function alignImageToCenter(scope){const targets=[];if(scope==='allFrames')frames.forEach((frame,frameIndex)=>frame.layers.forEach((_,layerIndex)=>targets.push({frameIndex,layerIndex})));else if(scope==='allLayers')frames[activeFrame].layers.forEach((_,layerIndex)=>targets.push({frameIndex:activeFrame,layerIndex}));else targets.push({frameIndex:activeFrame,layerIndex:activeLayer});const changes=targets.map(target=>({...target,image:centerLayerImage(frames[target.frameIndex].layers[target.layerIndex])})).filter(target=>target.image);if(!changes.length)return;if(scope==='active')pushUndo();else pushStructureUndo();changes.forEach(({frameIndex,layerIndex,image})=>{frames[frameIndex].layers[layerIndex]=image});layers=frames[activeFrame].meta;ctx.putImageData(activeImage(),0,0);renderComposite();renderFrames();}
   function restoreStructure(state){frames=state.frames.map(frame=>({meta:frame.meta.map(layer=>({...layer})),layers:frame.layers.slice(),skeleton:copyPose(frame.skeleton)}));canvas.width=composite.width=state.width;canvas.height=composite.height=state.height;activeFrame=Math.max(0,Math.min(state.activeFrame,frames.length-1));layers=frames[activeFrame].meta;activeLayer=Math.max(0,Math.min(state.activeLayer,layers.length-1));ctx.putImageData(activeImage(),0,0);$('#widthInput').value=canvas.width;$('#heightInput').value=canvas.height;selection=null;drawSelection();setZoom(zoom);renderLayers();renderComposite();renderFrames()}
   function restoreHistoryEntry(entry,opposite){if(entry.kind==='structure'){opposite.push({kind:'structure',state:captureStructure()});restoreStructure(entry.state);return}storeActive();const {frameIndex,layerIndex}=entry;opposite.push({kind:'image',frameIndex,layerIndex,image:frames[frameIndex].layers[layerIndex]});activeFrame=frameIndex;layers=frames[activeFrame].meta;activeLayer=Math.min(layerIndex,layers.length-1);frames[frameIndex].layers[layerIndex]=entry.image;ctx.putImageData(activeImage(),0,0);selection=null;drawSelection();renderLayers();renderComposite();renderFrames()}
-  function frameCanvas(index){const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;const c=out.getContext('2d'),meta=frames[index].meta;for(let i=frames[index].layers.length-1;i>=0;i--){if(!meta[i]?.visible)continue;const temp=document.createElement('canvas');temp.width=canvas.width;temp.height=canvas.height;temp.getContext('2d').putImageData(frames[index].layers[i],0,0);c.globalAlpha=meta[i].opacity;c.drawImage(temp,0,0)}c.globalAlpha=1;return out}
+  function frameCanvas(index){const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;const c=out.getContext('2d'),meta=frames[index].meta;for(let i=frames[index].layers.length-1;i>=0;i--){if(!meta[i]?.visible)continue;const temp=document.createElement('canvas');temp.width=canvas.width;temp.height=canvas.height;temp.getContext('2d').putImageData(frames[index].layers[i],0,0);c.globalAlpha=1;c.drawImage(temp,0,0)}c.globalAlpha=1;return out}
   function renderComposite(frame=activeFrame,includeOnion=true,fullLayerOpacity=false){composite.width=canvas.width;composite.height=canvas.height;overlay.width=canvas.width;overlay.height=canvas.height;comp.clearRect(0,0,canvas.width,canvas.height);over.clearRect(0,0,canvas.width,canvas.height);const onionFrame=activeFrame+(onionDirection==='previous'?-1:1);if(includeOnion&&onion&&frame===activeFrame&&onionFrame>=0&&onionFrame<frames.length){const ghost=frameCanvas(onionFrame),tint=document.createElement('canvas');tint.width=canvas.width;tint.height=canvas.height;const tc=tint.getContext('2d');tc.drawImage(ghost,0,0);tc.globalCompositeOperation='source-in';tc.fillStyle=onionDirection==='previous'?'#751179':'#08751a';tc.fillRect(0,0,tint.width,tint.height);comp.globalAlpha=.5;comp.drawImage(tint,0,0);comp.globalAlpha=1}const editing=includeOnion&&frame===activeFrame;const frameMeta=frames[frame].meta;for(let i=frames[frame].layers.length-1;i>=0;i--){if(editing&&i<=activeLayer)continue;if(!frameMeta[i]?.visible)continue;const temp=document.createElement('canvas');temp.width=canvas.width;temp.height=canvas.height;temp.getContext('2d').putImageData(frames[frame].layers[i],0,0);comp.globalAlpha=fullLayerOpacity?1:frameMeta[i].opacity;comp.drawImage(temp,0,0)}comp.globalAlpha=1;if(editing){for(let i=activeLayer-1;i>=0;i--){if(!frameMeta[i]?.visible)continue;const temp=document.createElement('canvas');temp.width=canvas.width;temp.height=canvas.height;temp.getContext('2d').putImageData(frames[frame].layers[i],0,0);over.globalAlpha=frameMeta[i].opacity;over.drawImage(temp,0,0)}over.globalAlpha=1;canvas.style.opacity=frameMeta[activeLayer].opacity;canvas.style.visibility=frameMeta[activeLayer].visible?'visible':'hidden';overlay.style.visibility='visible'}else overlay.style.visibility='hidden';drawNavigator();drawTileModePreview();drawSkeleton(frame,includeOnion);}
   function toggleOnionSkin() {onion = !onion;  const btn = $('#onionBtn');if (btn) btn.style.color = onion ? 'var(--green)' : '';renderComposite();}
   function setOnionDirection(direction) {if (direction !== 'previous' && direction !== 'next') return;onionDirection = direction;updateOnionDirectionButton();renderComposite();}
   function renderFrames(){const host=$('#frames');host.innerHTML='';frames.forEach((f,i)=>{const b=document.createElement('button');b.className='frame'+(i===activeFrame?' active':'');b.innerHTML=`<canvas width="${canvas.width}" height="${canvas.height}"></canvas><span>Quadro ${String(i+1).padStart(2,'0')}</span>`;const fc=b.querySelector('canvas'),fx=fc.getContext('2d');for(let j=f.layers.length-1;j>=0;j--){const meta=f.meta[j];if(!meta?.visible)continue;const temp=document.createElement('canvas');temp.width=canvas.width;temp.height=canvas.height;temp.getContext('2d').putImageData(f.layers[j],0,0);fx.globalAlpha=meta.opacity;fx.drawImage(temp,0,0)}fx.globalAlpha=1;b.onclick=()=>selectFrame(i);host.append(b)});updateDimensions()}
   function selectLayer(i) {if (i < 0 || i >= layers.length) return;storeActive();activeLayer = i;applyActiveLayerOpacity();ctx.putImageData(activeImage(), 0, 0);syncInactiveOpacityUi();renderLayers();renderComposite();}
   function selectFrame(i){storeActive();activeFrame=i;layers=frames[i].meta;activeLayer=Math.min(activeLayer,layers.length-1);applyActiveLayerOpacity();ctx.putImageData(activeImage(),0,0);selection=null;renderLayers();renderComposite();renderFrames(); const frameEl = $('#frames')?.children[i];frameEl?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });}
-  function renderLayers() {const host = $('#layers');host.innerHTML = '';layers.forEach((l, i) => {const row = document.createElement('div');row.className = 'layer' + (i === activeLayer ? ' active' : '') + (l.locked ? ' locked' : '');row.innerHTML = `<input class="layer-visible" type="checkbox" ${l.visible ? 'checked' : ''} aria-label="Mostrar camada"><div class="layer-thumb"></div><span class="layer-name" title="Duplo clique para renomear">${l.name}</span><button class="layer-lock" title="${l.locked ? 'Desbloquear' : 'Bloquear'} camada" aria-label="${l.locked ? 'Desbloquear' : 'Bloquear'} camada">${l.locked ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>'}</button><button class="layer-delete" title="Excluir camada" aria-label="Excluir camada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6m4-6v6"/></svg></button>`;
+  function renderLayers() {const host = $('#layers');host.innerHTML = '';layers.forEach((l, i) => {const row = document.createElement('div');row.className = 'layer' + (i === activeLayer ? ' active' : '') + (l.locked ? ' locked' : '');row.innerHTML = `<input class="layer-visible" type="checkbox" ${l.visible ? 'checked' : ''} aria-label="Mostrar camada"><div class="layer-thumb"></div><span class="layer-name" title="Duplo clique para renomear"></span><button class="layer-lock" title="${l.locked ? 'Desbloquear' : 'Bloquear'} camada" aria-label="${l.locked ? 'Desbloquear' : 'Bloquear'} camada">${l.locked ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>'}</button><button class="layer-delete" title="Excluir camada" aria-label="Excluir camada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6m4-6v6"/></svg></button>`;
+    row.querySelector('.layer-name').textContent = l.name;
     row.querySelector('.layer-visible').onchange = e => {l.visible = e.target.checked;renderComposite();renderFrames();};
     row.querySelector('.layer-lock').onclick = e => {e.stopPropagation();l.locked = !l.locked;renderLayers();};
     row.querySelector('.layer-name').ondblclick = e => {e.stopPropagation();const name = prompt('Nome da camada:', l.name);if (name?.trim()) {l.name = name.trim();renderLayers();}};
@@ -183,7 +184,7 @@
   function updateHueFromPosition(e){const rect=colorPickerHue.getBoundingClientRect();pickerH=Math.max(0,Math.min(359,Math.round((e.clientY-rect.top)/rect.height*359)));setEditingColor(hsvToHex(pickerH,pickerS,pickerV),false)}
   colorPickerHue.addEventListener('pointerdown',e=>{e.preventDefault();colorPickerHue.setPointerCapture(e.pointerId);updateHueFromPosition(e)});colorPickerHue.addEventListener('pointermove',e=>{if(e.buttons)updateHueFromPosition(e)});colorPickerHue.addEventListener('keydown',e=>{const step=e.shiftKey?10:1;if(e.key==='ArrowUp'||e.key==='ArrowRight'){e.preventDefault();pickerH=(pickerH+step)%360;setEditingColor(hsvToHex(pickerH,pickerS,pickerV),false)}else if(e.key==='ArrowDown'||e.key==='ArrowLeft'){e.preventDefault();pickerH=(pickerH-step+360)%360;setEditingColor(hsvToHex(pickerH,pickerS,pickerV),false)}});
   ['primaryColor','secondaryColor'].forEach(id=>$('#'+id).addEventListener('click',e=>{e.preventDefault();openColorHexEditor(id)}));
-  colorHexValue.addEventListener('input',()=>{const color=normalizeHex(colorHexValue.value);if(color)setEditingColor(color);else colorHexValue.setAttribute('aria-invalid','true')});
+  colorHexValue.addEventListener('input',()=>{const color=colorHexValue.value.trim().replace(/^#/,'').length===6&&normalizeHex(colorHexValue.value);if(color)setEditingColor(color);else colorHexValue.setAttribute('aria-invalid','true')});
   $('#colorPickerPrevious').onclick=()=>{if(originalEditingColor)setEditingColor(originalEditingColor)};
   $('#colorHexApply').onclick=()=>{const color=normalizeHex(colorHexValue.value);if(!color){colorHexValue.setAttribute('aria-invalid','true');colorHexValue.focus();return}setEditingColor(color);closeColorHexEditor()};
   $('#colorHexCancel').onclick=$('#colorHexClose').onclick=()=>closeColorHexEditor(true);
@@ -344,7 +345,7 @@
   }       
   $('#applyColorShiftBtn').addEventListener('click', applyLayerColorShift);
 
-  $('#exportBtn').onclick=()=>{storeActive();renderComposite(activeFrame,false);const a=document.createElement('a');a.download='mirkon-pixl.png';a.href=composite.toDataURL('image/png');a.click();renderComposite()};
+  $('#exportBtn').onclick=()=>{storeActive();const a=document.createElement('a');a.download='mirkon-pixl.png';a.href=scaledCanvas(frameCanvas(activeFrame),pngScale()).toDataURL('image/png');a.click()};
   const exportOptions=$('.export-options');exportOptions.addEventListener('mouseenter',()=>{exportOptions.open=true});exportOptions.addEventListener('mouseleave',()=>{if(!exportOptions.contains(document.activeElement))exportOptions.open=false});exportOptions.addEventListener('focusin',()=>{exportOptions.open=true});exportOptions.addEventListener('focusout',e=>{if(!exportOptions.matches(':hover')&&!exportOptions.contains(e.relatedTarget))exportOptions.open=false});
   function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
   function gifBytes(){
@@ -364,7 +365,7 @@
     }
     out.push(0x3b);return new Uint8Array(out);
   }
-  function gifLzw(data){let width=9,next=258,dict=new Map(),bits=0,acc=0,bytes=[];const emit=code=>{acc|=code<<bits;bits+=width;while(bits>=8){bytes.push(acc&255);acc>>=8;bits-=8}};emit(256);if(!data.length){emit(257);if(bits)bytes.push(acc&255);return new Uint8Array(bytes)}let prefix=data[0];for(let i=1;i<data.length;i++){const value=data[i],key=(prefix<<8)|value;if(dict.has(key)){prefix=dict.get(key);continue}emit(prefix);if(next<4096){dict.set(key,next++);if(next===(1<<width)&&width<12)width++}else{emit(256);dict=new Map();next=258;width=9}prefix=value}emit(prefix);emit(257);if(bits)bytes.push(acc&255);return new Uint8Array(bytes)}
+  function gifLzw(data){let width=9,next=258,dict=new Map(),bits=0,acc=0,bytes=[];const emit=code=>{acc|=code<<bits;bits+=width;while(bits>=8){bytes.push(acc&255);acc>>=8;bits-=8}};emit(256);if(!data.length){emit(257);if(bits)bytes.push(acc&255);return new Uint8Array(bytes)}let prefix=data[0];for(let i=1;i<data.length;i++){const value=data[i],key=(prefix<<8)|value;if(dict.has(key)){prefix=dict.get(key);continue}emit(prefix);if(next<4096){dict.set(key,next++);if(next===(1<<width)+1&&width<12)width++}else{emit(256);dict=new Map();next=258;width=9}prefix=value}emit(prefix);emit(257);if(bits)bytes.push(acc&255);return new Uint8Array(bytes)}
   $('#exportGifBtn').onclick=()=>{try{storeActive();downloadBlob(new Blob([gifBytes()],{type:'image/gif'}),'mirkon-animacao.gif')}catch(err){alert(`Não foi possível exportar o GIF: ${err.message}`)}finally{renderComposite()}};
   $('#exportSheetBtn').onclick=()=>{const fallback=Math.max(1,Math.ceil(Math.sqrt(frames.length))),answer=prompt(`Colunas do sprite sheet (1 a ${frames.length}):`,fallback);if(answer===null)return;const cols=Math.max(1,Math.min(frames.length,parseInt(answer,10)||fallback)),rows=Math.ceil(frames.length/cols),w=cols*canvas.width,h=rows*canvas.height;if(w>8192||h>8192){alert('O sprite sheet excede o tamanho máximo de 8192 px por lado.');return}const sheet=document.createElement('canvas');sheet.width=w;sheet.height=h;const sctx=sheet.getContext('2d');for(let i=0;i<frames.length;i++)sctx.drawImage(frameCanvas(i),(i%cols)*canvas.width,Math.floor(i/cols)*canvas.height);sheet.toBlob(blob=>{if(blob)downloadBlob(blob,'mirkon-spritesheet.png')},'image/png')};
   const LOCAL_PROJECTS_KEY='mirkonpixl.localProjects.v1';
@@ -388,7 +389,7 @@
   $('#renameLocalProject').onclick=()=>{const record=readLocalProjects().find(p=>p.id===selectedLocalProjectId),name=$('#localProjectName').value.trim();if(!record)return;if(!name){$('#localProjectsStatus').textContent='Digite um nome para o projeto.';return}if(readLocalProjects().some(p=>p.id!==record.id&&p.name.toLocaleLowerCase()===name.toLocaleLowerCase())){$('#localProjectsStatus').textContent='Já existe um projeto com esse nome.';return}const items=readLocalProjects(),target=items.find(p=>p.id===record.id);target.name=name;target.updatedAt=Date.now();writeLocalProjects(items);if(currentLocalProjectId===record.id)$('#docName').textContent=name;updateLocalProjectList();$('#localProjectName').value=name;$('#localProjectsStatus').textContent='Projeto renomeado.'};
   $('#deleteLocalProject').onclick=()=>{const record=readLocalProjects().find(p=>p.id===selectedLocalProjectId);if(!record||!confirm(`Excluir permanentemente o projeto salvo “${record.name}”?`))return;writeLocalProjects(readLocalProjects().filter(p=>p.id!==record.id));if(currentLocalProjectId===record.id){currentLocalProjectId=null;$('#docName').textContent='Sem título'}selectedLocalProjectId=null;$('#localProjectName').value='';updateLocalProjectList()};  function imageToBase64(image){let binary='';for(let i=0;i<image.data.length;i+=32768)binary+=String.fromCharCode(...image.data.subarray(i,i+32768));return btoa(binary)}
   function base64ToImage(value,w,h){const binary=atob(value);if(binary.length!==w*h*4)throw new Error('Dados de camada inválidos.');const data=new Uint8ClampedArray(binary.length);for(let i=0;i<binary.length;i++)data[i]=binary.charCodeAt(i);return new ImageData(data,w,h)}
-  $('#saveProjectBtn').onclick=()=>{storeActive();const project={format:'MirkonPixlWeb',version:2,width:canvas.width,height:canvas.height,frames:frames.map(f=>({meta:f.meta.map(l=>({name:l.name,visible:l.visible,opacity:l.opacity,locked:!!l.locked})),layers:f.layers.map(imageToBase64)})),fps:+$('#fps').value,primaryColor:$('#primaryColor').value,secondaryColor:$('#secondaryColor').value};const blob=new Blob([JSON.stringify(project)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='meu-projeto.mirkonpixl';a.click();markProjectSaved(project);setTimeout(()=>URL.revokeObjectURL(url),1000)};
+  $('#saveProjectBtn').onclick=()=>{const project=makeProjectData();const blob=new Blob([JSON.stringify(project)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='meu-projeto.mirkonpixl';a.click();markProjectSaved(project);setTimeout(()=>URL.revokeObjectURL(url),1000)};
   $('#loadProjectBtn').onclick=()=>$('#projectInput').click();$('#projectInput').onchange = async e => {
   const file = e.target.files[0];
   if (!file) return;
@@ -441,9 +442,9 @@
     e.target.value = '';
   }
   };
-  function decodeGif(bytes){let p=6;const u16=()=>{const v=bytes[p]|bytes[p+1]<<8;p+=2;return v},w=u16(),h=u16(),packed=bytes[p++],bg=bytes[p++];p++;if(w<1||h<1||w>1024||h>1024)throw new Error('A animação precisa ter até 1024 × 1024 pixels.');const readPalette=n=>{const a=[];for(let i=0;i<n;i++)a.push([bytes[p++],bytes[p++],bytes[p++]]);return a},global=packed&128?readPalette(1<<((packed&7)+1)):null;let control={delay:10,disposal:0,transparent:false,index:0},previous=null,restore=null,canvasData=new Uint8ClampedArray(w*h*4),result=[],delays=[];const blocks=()=>{const out=[];while(p<bytes.length){const n=bytes[p++];if(!n)break;for(let i=0;i<n&&p<bytes.length;i++)out.push(bytes[p++])}return new Uint8Array(out)};while(p<bytes.length){const marker=bytes[p++];if(marker===0x3b)break;if(marker===0x21){const label=bytes[p++];if(label===0xf9){const n=bytes[p++];if(n<4)throw new Error('Controle GIF inválido.');const flags=bytes[p++];control={disposal:(flags>>2)&7,delay:u16(),transparent:!!(flags&1),index:bytes[p++]};p++}else{while(p<bytes.length){const n=bytes[p++];if(!n)break;p+=n}}continue}if(marker!==0x2c)throw new Error('Estrutura GIF inválida.');const left=u16(),top=u16(),fw=u16(),fh=u16(),flags=bytes[p++],local=flags&128?readPalette(1<<((flags&7)+1)):null,palette=local||global;if(!palette)throw new Error('A animação não contém paleta de cores.');const min=bytes[p++],compressed=blocks();let bit=0,size=min+1,next=(1<<min)+2,dict=[];const reset=()=>{dict=Array.from({length:1<<min},(_,i)=>[i]);dict[(1<<min)]=null;dict[(1<<min)+1]=null;size=min+1;next=(1<<min)+2};reset();const readCode=()=>{if(bit+size>compressed.length*8)return -1;let code=0;for(let b=0;b<size;b++,bit++)code|=((compressed[bit>>3]>>(bit&7))&1)<<b;return code};let prev=null,indices=[],code;while((code=readCode())>=0){if(code===(1<<min)){reset();prev=null;continue}if(code===(1<<min)+1)break;let entry;if(code<next&&dict[code])entry=dict[code];else if(code===next&&prev)entry=prev.concat(prev[0]);else break;for(const v of entry)indices.push(v);if(prev&&next<4096){dict[next++]=prev.concat(entry[0]);if(next===(1<<size)&&size<12)size++}prev=entry}if(previous){if(previous.disposal===2){for(let y=previous.top;y<previous.top+previous.height;y++)for(let x=previous.left;x<previous.left+previous.width;x++){if(x<0||y<0||x>=w||y>=h)continue;canvasData.fill(0,(y*w+x)*4,(y*w+x)*4+4)}}else if(previous.disposal===3&&restore)canvasData.set(restore)}const before=control.disposal===3?new Uint8ClampedArray(canvasData):null;let raster=indices;if(flags&64){raster=new Array(fw*fh);let at=0;for(const [rowStart,step] of [[0,8],[4,8],[2,4],[1,2]])for(let y=rowStart;y<fh;y+=step)for(let x=0;x<fw;x++)raster[y*fw+x]=indices[at++]}for(let y=0;y<fh;y++)for(let x=0;x<fw;x++){const colorIndex=raster[y*fw+x];if(colorIndex===undefined||control.transparent&&colorIndex===control.index)continue;const color=palette[colorIndex];if(!color)continue;const dx=left+x,dy=top+y;if(dx<0||dy<0||dx>=w||dy>=h)continue;const q=(dy*w+dx)*4;canvasData[q]=color[0];canvasData[q+1]=color[1];canvasData[q+2]=color[2];canvasData[q+3]=255}result.push(new ImageData(new Uint8ClampedArray(canvasData),w,h));delays.push(control.delay);previous={left,top,width:fw,height:fh,disposal:control.disposal};restore=before;control={delay:10,disposal:0,transparent:false,index:0};if(result.length>=300)break}if(!result.length)throw new Error('Não encontrei quadros na animação.');return {width:w,height:h,frames:result,delays}}
-  $('#openBtn').onclick=()=>$('#fileInput').click();$('#fileInput').onchange=async e=>{const file=e.target.files[0];if(!file)return;const isGif=file.type==='image/gif'||file.name.toLowerCase().endsWith('.gif');if(isGif){try{const gif=decodeGif(new Uint8Array(await file.arrayBuffer()));canvas.width=composite.width=gif.width;canvas.height=composite.height=gif.height;layers=[{name:'Camada 1',visible:true,opacity:1,locked:false},{name:'Fundo',visible:true,opacity:1,locked:false}];frames=gif.frames.map(image=>{const frame=newFrame();frame.layers[0]=image;return frame});activeFrame=activeLayer=0;layers=frames[0].meta;ctx.putImageData(activeImage(),0,0);const delay=gif.delays.find(v=>v>0)||10;$('#fps').value=Math.max(1,Math.min(60,Math.round(100/delay)));$('#widthInput').value=gif.width;$('#heightInput').value=gif.height;$('#docName').textContent=file.name;currentLocalProjectId=null;undo=[];redo=[];setZoom(Math.min(12,Math.max(2,Math.floor(480/Math.max(gif.width,gif.height)))));renderLayers();renderComposite();renderFrames()}catch(err){alert(`Não foi possível abrir o GIF: ${err.message}`)}finally{e.target.value=''}return}const img=new Image();img.onload=()=>{pendingImageImport={image:img,name:file.name};$('#imageImportInfo').textContent=`Imagem: ${img.naturalWidth} × ${img.naturalHeight} px`;updateImageImportOptions();$('#imageImportDialog').showModal();URL.revokeObjectURL(img.src)};img.onerror=()=>alert('Não foi possível abrir esta imagem.');img.src=URL.createObjectURL(file);e.target.value=''};
-  $('#newBtn').onclick = () => {  currentLocalProjectId = null;  window.open('index.html', '_blank', 'noopener,noreferrer');};
+  function decodeGif(bytes){let p=6;const u16=()=>{const v=bytes[p]|bytes[p+1]<<8;p+=2;return v},w=u16(),h=u16(),packed=bytes[p++],bg=bytes[p++];p++;if(w<1||h<1||w>512||h>512)throw new Error('A animação precisa ter até 512 × 512 pixels.');const readPalette=n=>{const a=[];for(let i=0;i<n;i++)a.push([bytes[p++],bytes[p++],bytes[p++]]);return a},global=packed&128?readPalette(1<<((packed&7)+1)):null;let control={delay:10,disposal:0,transparent:false,index:0},previous=null,restore=null,canvasData=new Uint8ClampedArray(w*h*4),result=[],delays=[];const blocks=()=>{const out=[];while(p<bytes.length){const n=bytes[p++];if(!n)break;for(let i=0;i<n&&p<bytes.length;i++)out.push(bytes[p++])}return new Uint8Array(out)};while(p<bytes.length){const marker=bytes[p++];if(marker===0x3b)break;if(marker===0x21){const label=bytes[p++];if(label===0xf9){const n=bytes[p++];if(n<4)throw new Error('Controle GIF inválido.');const flags=bytes[p++];control={disposal:(flags>>2)&7,delay:u16(),transparent:!!(flags&1),index:bytes[p++]};p++}else{while(p<bytes.length){const n=bytes[p++];if(!n)break;p+=n}}continue}if(marker!==0x2c)throw new Error('Estrutura GIF inválida.');const left=u16(),top=u16(),fw=u16(),fh=u16(),flags=bytes[p++],local=flags&128?readPalette(1<<((flags&7)+1)):null,palette=local||global;if(!palette)throw new Error('A animação não contém paleta de cores.');const min=bytes[p++],compressed=blocks();let bit=0,size=min+1,next=(1<<min)+2,dict=[];const reset=()=>{dict=Array.from({length:1<<min},(_,i)=>[i]);dict[(1<<min)]=null;dict[(1<<min)+1]=null;size=min+1;next=(1<<min)+2};reset();const readCode=()=>{if(bit+size>compressed.length*8)return -1;let code=0;for(let b=0;b<size;b++,bit++)code|=((compressed[bit>>3]>>(bit&7))&1)<<b;return code};let prev=null,indices=[],code;while((code=readCode())>=0){if(code===(1<<min)){reset();prev=null;continue}if(code===(1<<min)+1)break;let entry;if(code<next&&dict[code])entry=dict[code];else if(code===next&&prev)entry=prev.concat(prev[0]);else break;for(const v of entry)indices.push(v);if(prev&&next<4096){dict[next++]=prev.concat(entry[0]);if(next===(1<<size)&&size<12)size++}prev=entry}if(previous){if(previous.disposal===2){for(let y=previous.top;y<previous.top+previous.height;y++)for(let x=previous.left;x<previous.left+previous.width;x++){if(x<0||y<0||x>=w||y>=h)continue;canvasData.fill(0,(y*w+x)*4,(y*w+x)*4+4)}}else if(previous.disposal===3&&restore)canvasData.set(restore)}const before=control.disposal===3?new Uint8ClampedArray(canvasData):null;let raster=indices;if(flags&64){raster=new Array(fw*fh);let at=0;for(const [rowStart,step] of [[0,8],[4,8],[2,4],[1,2]])for(let y=rowStart;y<fh;y+=step)for(let x=0;x<fw;x++)raster[y*fw+x]=indices[at++]}for(let y=0;y<fh;y++)for(let x=0;x<fw;x++){const colorIndex=raster[y*fw+x];if(colorIndex===undefined||control.transparent&&colorIndex===control.index)continue;const color=palette[colorIndex];if(!color)continue;const dx=left+x,dy=top+y;if(dx<0||dy<0||dx>=w||dy>=h)continue;const q=(dy*w+dx)*4;canvasData[q]=color[0];canvasData[q+1]=color[1];canvasData[q+2]=color[2];canvasData[q+3]=255}result.push(new ImageData(new Uint8ClampedArray(canvasData),w,h));delays.push(control.delay);previous={left,top,width:fw,height:fh,disposal:control.disposal};restore=before;control={delay:10,disposal:0,transparent:false,index:0};if(result.length>=300)break}if(!result.length)throw new Error('Não encontrei quadros na animação.');return {width:w,height:h,frames:result,delays}}
+  $('#openBtn').onclick=()=>$('#fileInput').click();$('#fileInput').onchange=async e=>{const file=e.target.files[0];if(!file)return;const isGif=file.type==='image/gif'||file.name.toLowerCase().endsWith('.gif');if(isGif){try{const gif=decodeGif(new Uint8Array(await file.arrayBuffer()));if(!confirmUnsavedChanges('abrir o GIF'))return;canvas.width=composite.width=gif.width;canvas.height=composite.height=gif.height;layers=[{name:'Camada 1',visible:true,opacity:1,locked:false},{name:'Fundo',visible:true,opacity:1,locked:false}];frames=gif.frames.map(image=>{const frame=newFrame();frame.layers[0]=image;return frame});activeFrame=activeLayer=0;layers=frames[0].meta;ctx.putImageData(activeImage(),0,0);const delay=gif.delays.find(v=>v>0)||10;$('#fps').value=Math.max(1,Math.min(60,Math.round(100/delay)));$('#widthInput').value=gif.width;$('#heightInput').value=gif.height;$('#docName').textContent=file.name;currentLocalProjectId=null;undo=[];redo=[];setZoom(Math.min(12,Math.max(2,Math.floor(480/Math.max(gif.width,gif.height)))));renderLayers();renderComposite();renderFrames();markProjectSaved()}catch(err){alert(`Não foi possível abrir o GIF: ${err.message}`)}finally{e.target.value=''}return}const img=new Image();img.onload=()=>{pendingImageImport={image:img,name:file.name};$('#imageImportInfo').textContent=`Imagem: ${img.naturalWidth} × ${img.naturalHeight} px`;updateImageImportOptions();$('#imageImportDialog').showModal();URL.revokeObjectURL(img.src)};img.onerror=()=>alert('Não foi possível abrir esta imagem.');img.src=URL.createObjectURL(file);e.target.value=''};
+  $('#newBtn').onclick = () => {  currentLocalProjectId = null;  window.open('index.html?new', '_blank', 'noopener,noreferrer');};
   function setPlaybackIcon(playing){const button=$('#playBtn');button.innerHTML=playing?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM15 5h4v14h-4z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7V5Z"/></svg>';button.title=playing?'Pausar':'Reproduzir';button.setAttribute('aria-label',button.title)}
   $('#playBtn').onclick=e=>{if(playback!==null){clearTimeout(playback);playback=null;playbackTick=null;setPlaybackIcon(false);ctx.putImageData(activeImage(),0,0);renderComposite();$$('.frame').forEach((f,j)=>f.classList.toggle('active',j===activeFrame));return}storeActive();canvas.style.visibility='hidden';setPlaybackIcon(true);let i=activeFrame;renderComposite(i,false,true);playbackDirection=activeFrame===frames.length-1?-1:1;playbackTick=()=>{if(playback===null)return;if(pingPong&&frames.length>1){i+=playbackDirection;if(i>=frames.length-1){i=frames.length-1;playbackDirection=-1}else if(i<=0){i=0;playbackDirection=1}}else{i=(i+1)%frames.length}renderComposite(i,false,true);$$('.frame').forEach((f,j)=>f.classList.toggle('active',j===i));playback=setTimeout(playbackTick,1000/currentFps())};playback=setTimeout(playbackTick,1000/currentFps())};
   $('#onionBtn').onclick=()=>toggleOnionSkin();
@@ -471,7 +472,8 @@
   const command = e.ctrlKey || e.metaKey;
   const key = e.key.toLowerCase();
   const historyShortcut = command && (key === 'z' || key === 'y');
-  if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) && !historyShortcut) return;
+  const typing = document.activeElement.matches('textarea, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])');
+  if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) && (!historyShortcut || typing)) return;
 
   if (!command && !e.altKey && e.key === '?' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) && !document.activeElement.isContentEditable) {
     e.preventDefault();
@@ -529,11 +531,12 @@
   if (command && key === 'c' && selection) { e.preventDefault(); copyToClipboard(); return; }
   if (command && key === 'x' && selection) { e.preventDefault(); cutSelection(); return; }
   if (command && key === 'v' && selectionClipboard) { e.preventDefault(); pasteSelection(); return; }
-  if (command && key === 'z') { e.preventDefault(); if (undo.length) restoreHistoryEntry(undo.pop(),redo); }
+  if (command && key === 'z' && !e.shiftKey) { e.preventDefault(); if (undo.length) restoreHistoryEntry(undo.pop(),redo); }
+  if (command && key === 'z' && e.shiftKey) { e.preventDefault(); if (redo.length) restoreHistoryEntry(redo.pop(),undo); }
   if (command && key === 'y') { e.preventDefault(); if (redo.length) restoreHistoryEntry(redo.pop(),undo); }
   if (command && key === 's') { e.preventDefault(); $('#saveProjectBtn').click(); }
   if (e.key === 'Escape') { selection = null; drawSelection(); }
-  if (e.key === 'Delete' && selection) {
+  if (e.key === 'Delete' && selection && !layers[activeLayer].locked) {
     if (selection.rect) {
       const [x0, y0, x1, y1] = selection.rect;
       pushUndo();
@@ -605,12 +608,7 @@
     }
   }
   });
-  document.addEventListener('keydown', e => {
-    const reload = e.key === 'F5' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'r');
-    if (!reload) return;
-    e.preventDefault();
-    if (!e.repeat && confirmUnsavedChanges('recarregar a página')) location.reload();
-  });
+  window.addEventListener('beforeunload',e=>{cancelPointerGesture();autoSaveDraft();if(JSON.stringify(makeProjectData())!==lastSavedProjectSnapshot){e.preventDefault();e.returnValue=''}});
   document.addEventListener('keydown', e => {
     if (e.key !== 'Tab' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     if (document.querySelector('dialog[open]')) return;
@@ -625,7 +623,7 @@
   window.addEventListener('pointerup',()=>{strokeErase=false;activeCanvasPointerId=activeNavigatorPointerId=null});
   window.addEventListener('pointercancel',cancelPointerGesture);
   window.addEventListener('blur',cancelPointerGesture);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelPointerGesture()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelPointerGesture();autoSaveDraft()}});
   $$('dialog').forEach(dialog=>{
     dialog.addEventListener('cancel',cancelPointerGesture);
     dialog.addEventListener('close',cancelPointerGesture);
@@ -646,7 +644,7 @@
   function updateImageImportOptions(){const adding=document.querySelector('input[name="imageImportMode"]:checked')?.value==='add';imageFrameOptions.disabled=!adding;const oversized=adding&&pendingImageImport&&(pendingImageImport.image.naturalWidth>canvas.width||pendingImageImport.image.naturalHeight>canvas.height);$('#imageSizeOptions').hidden=!oversized;$('#imageImportInfo').textContent=pendingImageImport?`Imagem: ${pendingImageImport.image.naturalWidth} × ${pendingImageImport.image.naturalHeight} px${oversized?` — maior que o canvas atual (${canvas.width} × ${canvas.height} px).`:''}`:''}
   document.querySelectorAll('input[name="imageImportMode"]').forEach(input=>input.addEventListener('change',updateImageImportOptions));
   $('#cancelImageImport').onclick=()=>{pendingImageImport=null;imageImportDialog.close()};
-  $('#confirmImageImport').onclick=()=>{if(!pendingImageImport)return;const {image,name}=pendingImageImport,mode=document.querySelector('input[name="imageImportMode"]:checked').value,frameMode=document.querySelector('input[name="imageFrameMode"]:checked').value,expandImage=mode==='add'&&!$('#imageSizeOptions').hidden&&document.querySelector('input[name="imageSizeMode"]:checked').value==='expand';if(mode==='replace'&&!confirmUnsavedChanges('substituir o projeto pela imagem importada'))return;if(expandImage)expandDocumentToFit(image.naturalWidth,image.naturalHeight);
+  $('#confirmImageImport').onclick=()=>{if(!pendingImageImport)return;const {image,name}=pendingImageImport,mode=document.querySelector('input[name="imageImportMode"]:checked').value,frameMode=document.querySelector('input[name="imageFrameMode"]:checked').value,expandImage=mode==='add'&&!$('#imageSizeOptions').hidden&&document.querySelector('input[name="imageSizeMode"]:checked').value==='expand';if((mode==='replace'||expandImage)&&(image.naturalWidth>512||image.naturalHeight>512)){alert('A imagem precisa ter até 512 × 512 pixels.');return}if(mode==='replace'&&!confirmUnsavedChanges('substituir o projeto pela imagem importada'))return;if(expandImage)expandDocumentToFit(image.naturalWidth,image.naturalHeight);
     if(mode==='replace'){const w=image.naturalWidth,h=image.naturalHeight;canvas.width=composite.width=w;canvas.height=composite.height=h;layers=[{name:'Camada 1',visible:true,opacity:1,locked:false}];frames=[newFrame()];frames[0].layers[0]=(()=>{const temp=document.createElement('canvas');temp.width=w;temp.height=h;const t=temp.getContext('2d');t.drawImage(image,0,0);return t.getImageData(0,0,w,h)})();activeFrame=activeLayer=0;layers=frames[0].meta;ctx.putImageData(activeImage(),0,0);$('#widthInput').value=w;$('#heightInput').value=h;$('#docName').textContent=name;currentLocalProjectId=null;undo=[];redo=[];selection=null;setZoom(Math.min(12,Math.max(2,Math.floor(480/Math.max(w,h)))));renderLayers();renderComposite();renderFrames();markProjectSaved()}
     else{const temp=document.createElement('canvas');temp.width=canvas.width;temp.height=canvas.height;const t=temp.getContext('2d');t.drawImage(image,0,0);if(frameMode==='new'){pushStructureUndo();const frame=newFrame();frame.layers[activeLayer]=t.getImageData(0,0,canvas.width,canvas.height);frames.splice(activeFrame+1,0,frame);selectFrame(activeFrame+1)}else{pushUndo();ctx.drawImage(temp,0,0);storeActive();renderComposite();renderFrames()}}
     pendingImageImport=null;imageImportDialog.close()};
@@ -1017,6 +1015,98 @@
   }
   });
   // ==================================================================================
+  // ============ SETTINGS "OUTROS": PNG SIZE AND AUTO-SAVE ============
+  const PNG_SCALE_KEY = 'mirkonpixl.pngScale', AUTOSAVE_KEY = 'mirkonpixl.autoSave', DRAFT_KEY = 'mirkonpixl.autoSaveDraft';
+  function readSetting(key) { try { return localStorage.getItem(key); } catch { return null; } }
+  function writeSetting(key, value) { try { localStorage.setItem(key, value); } catch {} }
+
+  $('#settingsOtherPage').insertAdjacentHTML('beforeend', `
+    <label class="max-fps-label" style="margin-top:12px">Tamanho do PNG
+      <select id="pngScale" style="height:28px;border:1px solid var(--line);border-radius:4px;background:#111316;color:var(--text)">
+        <option value="1">1× (original)</option>
+        <option value="4">4×</option>
+        <option value="8">8×</option>
+      </select>
+    </label>
+    <label class="settings-grid-toggle" style="margin-top:12px">
+      <input type="checkbox" id="autoSaveToggle"> Salvar automaticamente</label>
+    <p>Guarda um rascunho neste navegador e oferece recuperar quando você voltar.</p>`);
+
+  const pngScaleSelect = $('#pngScale'), autoSaveToggle = $('#autoSaveToggle');
+  if (['1', '4', '8'].includes(readSetting(PNG_SCALE_KEY))) pngScaleSelect.value = readSetting(PNG_SCALE_KEY);
+  pngScaleSelect.addEventListener('change', () => writeSetting(PNG_SCALE_KEY, pngScaleSelect.value));
+  function pngScale() { return Number(pngScaleSelect.value) || 1; }
+  function scaledCanvas(source, scale) {
+    if (scale === 1) return source;
+    const out = document.createElement('canvas');
+    out.width = source.width * scale;
+    out.height = source.height * scale;
+    const c = out.getContext('2d');
+    c.imageSmoothingEnabled = false;
+    c.drawImage(source, 0, 0, out.width, out.height);
+    return out;
+  }
+
+  let draftWritten = false, draftWarned = false;
+  function removeDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch {} draftWritten = false; }
+  function autoSaveDraft() {
+    if (!autoSaveToggle.checked || drawing || panning || moveBaseImage || skel.drag) return;
+    const project = makeProjectData();
+    if (JSON.stringify(project) === lastSavedProjectSnapshot) { if (draftWritten) removeDraft(); return; }
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ name: $('#docName').textContent, localId: currentLocalProjectId, project }));
+      draftWritten = true;
+    } catch {
+      if (!draftWarned) { draftWarned = true; alert('Não foi possível salvar automaticamente: o armazenamento local está cheio.'); }
+    }
+  }
+
+  function restoreDraft(draft) {
+    const p = draft.project;
+    const nextFrames = p.frames.map(f => ({ meta: f.meta.map(l => ({ ...l })), layers: f.layers.map(b64 => base64ToImage(b64, p.width, p.height)), skeleton: copyPose(f.skeleton) }));
+    frames = nextFrames;
+    activeFrame = activeLayer = 0;
+    layers = frames[0].meta;
+    applyActiveLayerOpacity();
+    canvas.width = composite.width = p.width;
+    canvas.height = composite.height = p.height;
+    ctx.putImageData(activeImage(), 0, 0);
+    $('#widthInput').value = p.width;
+    $('#heightInput').value = p.height;
+    $('#fps').value = p.fps || 8;
+    $('#primaryColor').value = p.primaryColor;
+    $('#secondaryColor').value = p.secondaryColor;
+    $('#docName').textContent = draft.name;
+    currentLocalProjectId = draft.localId;
+    setZoom(Math.min(12, Math.max(2, Math.floor(480 / Math.max(p.width, p.height)))));
+    renderLayers();
+    renderComposite();
+    renderFrames();
+    lastSavedProjectSnapshot = null; // restored work still counts as not saved
+    draftWritten = true;
+  }
+
+  autoSaveToggle.checked = readSetting(AUTOSAVE_KEY) === 'on';
+  autoSaveToggle.addEventListener('change', () => {
+    writeSetting(AUTOSAVE_KEY, autoSaveToggle.checked ? 'on' : 'off');
+    if (autoSaveToggle.checked) autoSaveDraft(); else removeDraft();
+  });
+  setInterval(autoSaveDraft, 3000);
+
+  const openedByNewButton = new URLSearchParams(location.search).has('new');
+  if (openedByNewButton) { try { history.replaceState(null, '', location.pathname); } catch {} }
+  else if (autoSaveToggle.checked && readSetting(DRAFT_KEY)) {
+    setTimeout(() => {
+      try {
+        const draft = JSON.parse(readSetting(DRAFT_KEY));
+        if (confirm(`Recuperar o desenho não salvo “${draft.name}”?`)) restoreDraft(draft);
+        else removeDraft();
+      } catch (err) {
+        alert(`Não foi possível recuperar o rascunho: ${err.message}`);
+      }
+    }, 100);
+  }
+
   // BIG BOX ENDING
 })();
 
@@ -1057,6 +1147,7 @@ const shortcutGroups = [
     items: [
       { keys: ['Ctrl', 'Z'], label: 'Desfazer' },
       { keys: ['Ctrl', 'Y'], label: 'Refazer' },
+      { keys: ['Ctrl', 'Shift', 'Z'], label: 'Refazer' },
       { keys: ['Ctrl', 'C'], label: 'Copiar seleção' },
       { keys: ['Ctrl', 'X'], label: 'Recortar seleção' },
       { keys: ['Ctrl', 'V'], label: 'Colar seleção' },
@@ -1142,4 +1233,3 @@ document.querySelectorAll('.anchor-option').forEach(button => {
     });
 });
 });
-
