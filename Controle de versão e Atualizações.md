@@ -1,12 +1,13 @@
-# Ver.: 0.6.8
+# Ver.: 0.6.9
 
 ## ======================
 
 ### Para fazer
 
-* Aprimorar esqueleto guia
-* Salvar opacidade da máscara do tilemode no localstorage, salvar configurações da grade larguraxaltura e cor, opacidade das camadas inativas
-* Quando a checkbox estiver ativa, adicionar qualquer cor nova adicionada ao desenho, também na paleta, se essa cor sair do desenho, também remover da paleta.
+* 0.6. Aprimorar esqueleto guia
+* 0.6. Salvar opacidade da máscara do tilemode no localstorage, salvar configurações da grade larguraxaltura e cor, opacidade das camadas inativas
+
+* 0.6. Adicionar opção para selecionar frames que serão animados, animações com muitos frames é bom poder selecionar alguns ao invés de rodar todos.
 
 
 ### Possible Bugs
@@ -58,6 +59,7 @@
 * 0.6.6 - Quando Editar Pose estiver ativo, o botão do esqueleto fica em vermelho.
 * 0.6.7 - Usar wheel do mouse move os frames na horizontal
 * 0.6.8 - Agora podemos escolher se queremos adicionar automaticamente à paleta as cores da imagem
+* 0.6.9 - Quando a checkbox estiver ativa, adicionar qualquer cor nova adicionada ao desenho, também na paleta, se essa cor sair do desenho, também remover da paleta.
 
 ### BUG FIXES
 * #newBtn agora abre um caminho relativo, abrindo uma nova Aba.
